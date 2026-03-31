@@ -1,8 +1,8 @@
 @echo off
-title Skill Vault - Antigravity Bundle Manager
+title AiVault - Antigravity Bundle Manager
 echo.
 echo  ================================
-echo    Skill Vault Bundle Manager
+echo    AiVault Bundle Manager
 echo  ================================
 echo.
 cd /d "%~dp0"

@@ -12,12 +12,37 @@ const path = require('path');
 const app = express();
 const PORT = 3847;
 
-// Paths
-const ANTIGRAVITY_DIR = path.join(process.env.USERPROFILE || process.env.HOME, '.gemini', 'antigravity');
-const SKILLS_DIR = path.join(ANTIGRAVITY_DIR, 'skills');
-const VAULT_DIR = path.join(ANTIGRAVITY_DIR, 'skills-vault');
-const STATE_FILE = path.join(VAULT_DIR, 'state.json');
 const BUNDLES_FILE = path.join(__dirname, 'bundles.json');
+const APP_CONFIG_FILE = path.join(__dirname, 'vault_config.json');
+
+// ─── Config Helper ──────────────────────────
+function loadConfig() {
+  const defaultPath = path.join(process.env.USERPROFILE || process.env.HOME, '.gemini', 'antigravity');
+  if (!fs.existsSync(APP_CONFIG_FILE)) {
+    return { antigravityPath: defaultPath };
+  }
+  try {
+    return { ...{ antigravityPath: defaultPath }, ...JSON.parse(fs.readFileSync(APP_CONFIG_FILE, 'utf8')) };
+  } catch {
+    return { antigravityPath: defaultPath };
+  }
+}
+
+function saveConfig(config) {
+  fs.writeFileSync(APP_CONFIG_FILE, JSON.stringify(config, null, 2));
+}
+
+function getPaths() {
+  const config = loadConfig();
+  const root = config.antigravityPath;
+  return {
+    root,
+    skills: path.join(root, 'skills'),
+    vault: path.join(root, 'skills-vault'),
+    state: path.join(root, 'skills-vault', 'state.json'),
+    userBundles: path.join(root, 'skills-vault', 'user_bundles.json')
+  };
+}
 
 // Protected items that should never be moved (only true system files, NOT skill folders)
 const PROTECTED_ITEMS = new Set([
@@ -41,34 +66,65 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ─── Helpers ────────────────────────────────────────────────
 
 function ensureVaultDir() {
-  if (!fs.existsSync(VAULT_DIR)) {
-    fs.mkdirSync(VAULT_DIR, { recursive: true });
+  const paths = getPaths();
+  if (!fs.existsSync(paths.vault)) {
+    fs.mkdirSync(paths.vault, { recursive: true });
   }
 }
 
 function loadState() {
+  const paths = getPaths();
   ensureVaultDir();
-  if (!fs.existsSync(STATE_FILE)) {
+  if (!fs.existsSync(paths.state)) {
     return { activeBundles: [], lastUpdated: new Date().toISOString() };
   }
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(paths.state, 'utf8'));
   } catch {
     return { activeBundles: [], lastUpdated: new Date().toISOString() };
   }
 }
 
 function saveState(state) {
+  const paths = getPaths();
   ensureVaultDir();
   state.lastUpdated = new Date().toISOString();
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  fs.writeFileSync(paths.state, JSON.stringify(state, null, 2));
+}
+
+function loadUserBundles() {
+  const paths = getPaths();
+  ensureVaultDir();
+  if (!fs.existsSync(paths.userBundles)) return { bundles: [] };
+  try { return JSON.parse(fs.readFileSync(paths.userBundles, 'utf8')); }
+  catch { return { bundles: [] }; }
+}
+
+function saveUserBundles(data) {
+  const paths = getPaths();
+  ensureVaultDir();
+  fs.writeFileSync(paths.userBundles, JSON.stringify(data, null, 2));
 }
 
 function loadBundles() {
   if (!fs.existsSync(BUNDLES_FILE)) {
     throw new Error('bundles.json not found. Run "node generate-bundles.js" first.');
   }
-  return JSON.parse(fs.readFileSync(BUNDLES_FILE, 'utf8'));
+  const base = JSON.parse(fs.readFileSync(BUNDLES_FILE, 'utf8'));
+  const user = loadUserBundles();
+  
+  // Merge user bundles, tagging them so the frontend knows they can be edited/deleted
+  const customBundles = user.bundles.map(b => ({
+    ...b,
+    isCustom: true,
+    section: ' 🌟 Personal Bundles',
+    pluginStatus: b.pluginStatus
+  }));
+
+  return {
+    ...base,
+    bundles: [...customBundles, ...base.bundles] // Custom at top logically
+  };
 }
 
 function isSkillActive(skillName) {
@@ -81,259 +137,260 @@ function isSkillVaulted(skillName) {
   return fs.existsSync(vaultPath) && fs.statSync(vaultPath).isDirectory();
 }
 
-function moveSkillToVault(skillName) {
-  if (PROTECTED_ITEMS.has(skillName)) return { skipped: true, reason: 'protected' };
-  
-  const src = path.join(SKILLS_DIR, skillName);
-  const dest = path.join(VAULT_DIR, skillName);
-  
-  if (!fs.existsSync(src)) return { skipped: true, reason: 'not-found' };
-  if (!fs.statSync(src).isDirectory()) return { skipped: true, reason: 'not-directory' };
-  if (fs.existsSync(dest)) return { skipped: true, reason: 'already-vaulted' };
-  
-  try {
-    fs.renameSync(src, dest);
-    return { moved: true };
-  } catch (e) {
-    return { error: e.message };
+
+function moveSkill(skillName, active) {
+  const paths = getPaths();
+  const folderPath = path.join(active ? paths.vault : paths.skills, skillName);
+  const targetPath = path.join(active ? paths.skills : paths.vault, skillName);
+
+  if (!fs.existsSync(folderPath)) {
+    throw new Error(`Skill folder "${skillName}" not found at ${folderPath}`);
   }
+
+  if (!fs.existsSync(active ? paths.skills : paths.vault)) {
+    fs.mkdirSync(active ? paths.skills : paths.vault, { recursive: true });
+  }
+
+  fs.renameSync(folderPath, targetPath);
 }
 
-function moveSkillToActive(skillName) {
-  const src = path.join(VAULT_DIR, skillName);
-  const dest = path.join(SKILLS_DIR, skillName);
-  
-  if (!fs.existsSync(src)) return { skipped: true, reason: 'not-in-vault' };
-  if (fs.existsSync(dest)) return { skipped: true, reason: 'already-active' };
-  
-  try {
-    fs.renameSync(src, dest);
-    return { moved: true };
-  } catch (e) {
-    return { error: e.message };
-  }
-}
+// ─── Settings API ───────────────────────────────────────────
 
-/**
- * Get all skills used by currently active bundles (excluding the target bundle being deactivated).
- */
-function getSkillsUsedByActiveBundles(bundlesData, state, excludeBundleId) {
-  const usedSkills = new Set();
-  for (const bundle of bundlesData.bundles) {
-    if (bundle.id === excludeBundleId) continue;
-    if (state.activeBundles.includes(bundle.id)) {
-      for (const skill of bundle.skills) {
-        usedSkills.add(skill);
-      }
+app.get('/api/settings', (req, res) => {
+  res.json(loadConfig());
+});
+
+app.post('/api/settings', (req, res) => {
+  const { antigravityPath } = req.body;
+  if (!antigravityPath) return res.status(400).json({ error: 'antigravityPath is required' });
+  
+  const config = loadConfig();
+  config.antigravityPath = path.resolve(antigravityPath);
+  saveConfig(config);
+  res.json({ success: true, config });
+});
+
+app.post('/api/update-library', (req, res) => {
+  const { exec } = require('child_process');
+  // Trigger npx antigravity-skills@latest to the current antigravityPath
+  const config = loadConfig();
+  const cmd = `npx -y antigravity-skills@latest`;
+  
+  exec(cmd, { cwd: __dirname }, (error, stdout, stderr) => {
+    if (error) {
+      console.error(`Exec error: ${error}`);
+      return res.status(500).json({ success: false, error: error.message, details: stderr });
     }
-  }
-  return usedSkills;
-}
+    res.json({ success: true, output: stdout });
+  });
+});
 
 // ─── API Routes ─────────────────────────────────────────────
 
-// Individual skill activate
-app.post('/api/skills/:name/activate', (req, res) => {
+// ─── Custom Bundles CRUD ────────────────────────────────────
+
+app.post('/api/custom-bundles', (req, res) => {
   try {
-    const skillName = req.params.name;
-    const result = moveSkillToActive(skillName);
-    res.json({ skill: skillName, ...result, activeSkills: countActiveSkills(), vaultedSkills: countVaultedSkills() });
+    const { name, emoji, description, pluginStatus, skills } = req.body;
+    if (!name?.trim() || !skills?.length) throw new Error('Name and at least 1 skill required');
+    
+    const user = loadUserBundles();
+    const newBundle = {
+      id: `custom-${Date.now()}`,
+      name: name.trim(),
+      emoji: emoji?.trim() || '🛠️',
+      description: description?.trim() || '',
+      pluginStatus: pluginStatus || 'Safe',
+      skills: skills
+    };
+    user.bundles.push(newBundle);
+    saveUserBundles(user);
+    res.json(newBundle);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Individual skill deactivate
-app.post('/api/skills/:name/deactivate', (req, res) => {
+app.put('/api/custom-bundles/:id', (req, res) => {
   try {
-    const skillName = req.params.name;
-    const result = moveSkillToVault(skillName);
-    res.json({ skill: skillName, ...result, activeSkills: countActiveSkills(), vaultedSkills: countVaultedSkills() });
+    const { id } = req.params;
+    const { name, emoji, description, pluginStatus, skills } = req.body;
+    const user = loadUserBundles();
+    const idx = user.bundles.findIndex(b => b.id === id);
+    if (idx === -1) throw new Error('Bundle not found');
+    
+    user.bundles[idx] = {
+      ...user.bundles[idx],
+      name: name?.trim() || user.bundles[idx].name,
+      emoji: emoji?.trim() || user.bundles[idx].emoji,
+      description: description?.trim() ?? user.bundles[idx].description,
+      pluginStatus: pluginStatus || user.bundles[idx].pluginStatus,
+      skills: skills || user.bundles[idx].skills
+    };
+    saveUserBundles(user);
+    
+    res.json(user.bundles[idx]);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// All individual skills with status
-app.get('/api/skills', (req, res) => {
+app.delete('/api/custom-bundles/:id', (req, res) => {
   try {
-    const bundlesData = loadBundles();
+    const { id } = req.params;
+    const user = loadUserBundles();
+    const initialLen = user.bundles.length;
+    user.bundles = user.bundles.filter(b => b.id !== id);
+    if (user.bundles.length === initialLen) throw new Error('Bundle not found');
+    
+    saveUserBundles(user);
+    
+    // Auto-remove from state if active
     const state = loadState();
-
-    // Build map: skillName -> { meta, bundles[] }
-    const skillMap = {};
-    for (const bundle of bundlesData.bundles) {
-      for (const skillName of bundle.skills) {
-        if (!skillMap[skillName]) {
-          skillMap[skillName] = {
-            name: skillName,
-            meta: bundle.skillsMeta?.[skillName] || {},
-            bundles: [],
-          };
-        }
-        skillMap[skillName].bundles.push({
-          id: bundle.id,
-          name: bundle.name,
-          emoji: bundle.emoji,
-          active: state.activeBundles.includes(bundle.id),
-        });
-      }
+    if (state.activeBundles.includes(id)) {
+      state.activeBundles = state.activeBundles.filter(bid => bid !== id);
+      saveState(state);
     }
-
-    // Also include skills that exist in skills/ or vault but aren't in any bundle
-    const allDirs = new Set();
-    if (fs.existsSync(SKILLS_DIR)) {
-      fs.readdirSync(SKILLS_DIR).forEach(i => {
-        if (!PROTECTED_ITEMS.has(i) && fs.statSync(path.join(SKILLS_DIR, i)).isDirectory()) allDirs.add(i);
-      });
-    }
-    if (fs.existsSync(VAULT_DIR)) {
-      fs.readdirSync(VAULT_DIR).forEach(i => {
-        if (i !== 'state.json' && fs.statSync(path.join(VAULT_DIR, i)).isDirectory()) allDirs.add(i);
-      });
-    }
-    for (const dir of allDirs) {
-      if (!skillMap[dir]) {
-        skillMap[dir] = { name: dir, meta: {}, bundles: [] };
-      }
-    }
-
-    const skills = Object.values(skillMap).map(s => ({
-      ...s,
-      active: isSkillActive(s.name),
-      activatedByBundle: s.bundles.some(b => b.active),
-    })).sort((a, b) => a.name.localeCompare(b.name));
-
-    res.json({ skills, stats: { total: skills.length, active: skills.filter(s => s.active).length, vaulted: skills.filter(s => !s.active).length } });
+    
+    res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
-
-
 
 // Get all bundles with activation status
 app.get('/api/bundles', (req, res) => {
   try {
-    const bundlesData = loadBundles();
-    const state = loadState();
+    const paths = getPaths();
+    if (!fs.existsSync(paths.vault)) fs.mkdirSync(paths.vault, { recursive: true });
+    if (!fs.existsSync(paths.skills)) fs.mkdirSync(paths.skills, { recursive: true });
     
-    const result = bundlesData.bundles.map(bundle => ({
-      ...bundle,
-      active: state.activeBundles.includes(bundle.id),
-      activeSkillCount: bundle.skills.filter(s => isSkillActive(s)).length,
-      totalSkillCount: bundle.skills.length,
-    }));
+    const vaultFiles = fs.existsSync(paths.vault) ? fs.readdirSync(paths.vault).filter(f => !PROTECTED_ITEMS.has(f)) : [];
+    const activeFiles = fs.existsSync(paths.skills) ? fs.readdirSync(paths.skills).filter(f => !PROTECTED_ITEMS.has(f)) : [];
     
-    res.json({
-      bundles: result,
+    const vaultSet = new Set(vaultFiles);
+    const activeSet = new Set(activeFiles);
+
+    // Merge metadata
+    const allBundles = loadBundles();
+    
+    // For each bundle, determine activation status based on filesystem
+    const bundles = allBundles.bundles.map(b => {
+      let activeCount = 0;
+      let totalCount = b.skills.length;
+      let skillsMeta = {};
+
+      for (const s of b.skills) {
+        const isActive = activeSet.has(s);
+        const exists = isActive || vaultSet.has(s);
+        if (isActive) activeCount++;
+        
+        // Extract basic metadata if it exists
+        const folder = isActive ? path.join(paths.skills, s) : path.join(paths.vault, s);
+        let desc = '';
+        let risk = 'none';
+        let source = 'community';
+
+        const manifest = path.join(folder, 'skill.json');
+        if (fs.existsSync(manifest)) {
+          try {
+            const m = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+            desc = m.description || '';
+            risk = m.risk || 'none';
+            source = m.source || 'community';
+          } catch(e) {}
+        }
+
+        skillsMeta[s] = { exists, description: desc, risk, source };
+      }
+
+      const active = activeCount > 0 && activeCount === totalCount;
+      return { ...b, active, activeSkillCount: activeCount, totalSkillCount: totalCount, skillsMeta };
+    });
+
+    res.json({ 
+      ...allBundles, 
+      bundles,
       stats: {
-        totalBundles: result.length,
-        activeBundles: result.filter(b => b.active).length,
-        totalSkillFolders: bundlesData.totalSkillFolders,
-        activeSkills: countActiveSkills(),
-        vaultedSkills: countVaultedSkills(),
+        totalBundles: bundles.length,
+        activeBundles: bundles.filter(b => b.active).length,
+        activeSkills: activeFiles.length,
+        vaultedSkills: vaultFiles.length
       }
     });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to load bundles' });
   }
 });
 
-// Get stats
-app.get('/api/stats', (req, res) => {
+app.get('/api/skills', (req, res) => {
   try {
-    const state = loadState();
-    res.json({
-      activeBundles: state.activeBundles.length,
-      activeSkills: countActiveSkills(),
-      vaultedSkills: countVaultedSkills(),
-      lastUpdated: state.lastUpdated,
-    });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
+    const paths = getPaths();
+    const vaultFiles = fs.existsSync(paths.vault) ? fs.readdirSync(paths.vault).filter(f => !PROTECTED_ITEMS.has(f)) : [];
+    const activeFiles = fs.existsSync(paths.skills) ? fs.readdirSync(paths.skills).filter(f => !PROTECTED_ITEMS.has(f)) : [];
+    
+    const skills = [
+      ...vaultFiles.map(f => ({ name: f, active: false })),
+      ...activeFiles.map(f => ({ name: f, active: true }))
+    ];
+    res.json({ skills });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to load skills' });
   }
 });
-
-function countActiveSkills() {
-  try {
-    return fs.readdirSync(SKILLS_DIR).filter(item => {
-      if (PROTECTED_ITEMS.has(item)) return false;
-      return fs.statSync(path.join(SKILLS_DIR, item)).isDirectory();
-    }).length;
-  } catch { return 0; }
-}
-
-function countVaultedSkills() {
-  try {
-    if (!fs.existsSync(VAULT_DIR)) return 0;
-    return fs.readdirSync(VAULT_DIR).filter(item => {
-      const full = path.join(VAULT_DIR, item);
-      return item !== 'state.json' && fs.existsSync(full) && fs.statSync(full).isDirectory();
-    }).length;
-  } catch { return 0; }
-}
 
 // Activate a bundle
 app.post('/api/bundles/:id/activate', (req, res) => {
+  const { id } = req.params;
+  const paths = getPaths();
+  const state = loadState();
+  const bundles = loadBundles().bundles;
+  const bundle = bundles.find(b => b.id === id);
+
+  if (!bundle) return res.status(404).json({ error: 'Bundle not found' });
+
   try {
-    const bundlesData = loadBundles();
-    const state = loadState();
-    const bundleId = req.params.id;
-    
-    const bundle = bundlesData.bundles.find(b => b.id === bundleId);
-    if (!bundle) return res.status(404).json({ error: 'Bundle not found' });
-    
-    const results = [];
-    for (const skill of bundle.skills) {
-      results.push({ skill, ...moveSkillToActive(skill) });
-    }
-    
-    if (!state.activeBundles.includes(bundleId)) {
-      state.activeBundles.push(bundleId);
-    }
-    saveState(state);
-    
-    res.json({
-      bundleId,
-      action: 'activated',
-      results,
-      activeSkills: countActiveSkills(),
-      vaultedSkills: countVaultedSkills(),
+    const results = bundle.skills.map(skill => {
+      const folderPath = path.join(paths.vault, skill);
+      if (fs.existsSync(folderPath)) {
+        moveSkill(skill, true);
+        return { skill, moved: true };
+      }
+      return { skill, moved: false };
     });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
+
+    if (!state.activeBundles.includes(id)) {
+      state.activeBundles.push(id);
+      saveState(state);
+    }
+
+    res.json({ success: true, results });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
 // Deactivate a bundle
 app.post('/api/bundles/:id/deactivate', (req, res) => {
+  const { id } = req.params;
+  const paths = getPaths();
+  const state = loadState();
+  const bundles = loadBundles().bundles;
+  const bundle = bundles.find(b => b.id === id);
+
+  if (!bundle) return res.status(404).json({ error: 'Bundle not found' });
+
   try {
-    const bundlesData = loadBundles();
-    const state = loadState();
-    const bundleId = req.params.id;
-    
-    const bundle = bundlesData.bundles.find(b => b.id === bundleId);
-    if (!bundle) return res.status(404).json({ error: 'Bundle not found' });
-    
-    // Find skills used by other active bundles
-    const usedByOthers = getSkillsUsedByActiveBundles(bundlesData, state, bundleId);
-    
-    const results = [];
-    for (const skill of bundle.skills) {
-      if (usedByOthers.has(skill)) {
-        results.push({ skill, skipped: true, reason: 'used-by-other-active-bundle' });
-      } else {
-        results.push({ skill, ...moveSkillToVault(skill) });
+    const results = bundle.skills.map(skill => {
+      const folderPath = path.join(paths.skills, skill);
+      if (fs.existsSync(folderPath)) {
+        moveSkill(skill, false);
+        return { skill, moved: true };
       }
-    }
-    
-    state.activeBundles = state.activeBundles.filter(id => id !== bundleId);
-    saveState(state);
-    
-    res.json({
-      bundleId,
-      action: 'deactivated',
-      results,
-      activeSkills: countActiveSkills(),
-      vaultedSkills: countVaultedSkills(),
+      return { skill, moved: false };
     });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
+
+    state.activeBundles = state.activeBundles.filter(bid => bid !== id);
+    saveState(state);
+
+    res.json({ success: true, results });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
@@ -342,12 +399,16 @@ app.post('/api/bundles/activate-all', (req, res) => {
   try {
     const bundlesData = loadBundles();
     const state = loadState();
+    const paths = getPaths();
     
     let moved = 0;
     for (const bundle of bundlesData.bundles) {
       for (const skill of bundle.skills) {
-        const result = moveSkillToActive(skill);
-        if (result.moved) moved++;
+        const folderPath = path.join(paths.vault, skill);
+        if (fs.existsSync(folderPath)) {
+          moveSkill(skill, true);
+          moved++;
+        }
       }
       if (!state.activeBundles.includes(bundle.id)) {
         state.activeBundles.push(bundle.id);
@@ -355,43 +416,31 @@ app.post('/api/bundles/activate-all', (req, res) => {
     }
     saveState(state);
     
-    res.json({
-      action: 'activate-all',
-      skillsMoved: moved,
-      activeSkills: countActiveSkills(),
-      vaultedSkills: countVaultedSkills(),
-    });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+    res.json({ action: 'activate-all', skillsMoved: moved });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 // Deactivate all bundles
 app.post('/api/bundles/deactivate-all', (req, res) => {
   try {
-    const bundlesData = loadBundles();
     const state = loadState();
+    const paths = getPaths();
     
     let moved = 0;
-    // Move ALL non-protected skill directories to vault
-    const allSkills = fs.readdirSync(SKILLS_DIR).filter(item => {
+    const allSkills = fs.readdirSync(paths.skills).filter(item => {
       if (PROTECTED_ITEMS.has(item)) return false;
-      return fs.statSync(path.join(SKILLS_DIR, item)).isDirectory();
+      return fs.statSync(path.join(paths.skills, item)).isDirectory();
     });
     
     for (const skill of allSkills) {
-      const result = moveSkillToVault(skill);
-      if (result.moved) moved++;
+      moveSkill(skill, false);
+      moved++;
     }
     
     state.activeBundles = [];
-    saveState(state);
-    
     res.json({
       action: 'deactivate-all',
-      skillsMoved: moved,
-      activeSkills: countActiveSkills(),
-      vaultedSkills: countVaultedSkills(),
+      skillsMoved: moved
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -402,10 +451,13 @@ app.post('/api/bundles/deactivate-all', (req, res) => {
 
 function syncStateWithFilesystem() {
   console.log('🔄 Sychronizing bundles with filesystem to ensure match...');
+  const paths = getPaths();
   const bundlesData = loadBundles();
   const state = loadState();
   
-  // 1. Figure out exactly what skills SHOULD be active
+  if (!fs.existsSync(paths.skills)) fs.mkdirSync(paths.skills, { recursive: true });
+  if (!fs.existsSync(paths.vault)) fs.mkdirSync(paths.vault, { recursive: true });
+
   const shouldBeActive = new Set();
   for (const bundle of bundlesData.bundles) {
     if (state.activeBundles.includes(bundle.id)) {
@@ -418,27 +470,21 @@ function syncStateWithFilesystem() {
   let vaultCount = 0;
   let activeCount = 0;
 
-  // 2. Vault any skill in skills/ that shouldn't be active
-  if (fs.existsSync(SKILLS_DIR)) {
-    const inSkills = fs.readdirSync(SKILLS_DIR);
-    for (const item of inSkills) {
-      if (PROTECTED_ITEMS.has(item)) continue;
-      const fullPath = path.join(SKILLS_DIR, item);
-      if (fs.statSync(fullPath).isDirectory() && !shouldBeActive.has(item)) {
-        if (moveSkillToVault(item).moved) vaultCount++;
-      }
+  const inSkills = fs.readdirSync(paths.skills);
+  for (const item of inSkills) {
+    if (PROTECTED_ITEMS.has(item)) continue;
+    if (fs.statSync(path.join(paths.skills, item)).isDirectory() && !shouldBeActive.has(item)) {
+      moveSkill(item, false);
+      vaultCount++;
     }
   }
 
-  // 3. Activate any skill in skills-vault/ that should be active
-  if (fs.existsSync(VAULT_DIR)) {
-    const inVault = fs.readdirSync(VAULT_DIR);
-    for (const item of inVault) {
-      if (item === 'state.json') continue;
-      const fullPath = path.join(VAULT_DIR, item);
-      if (fs.statSync(fullPath).isDirectory() && shouldBeActive.has(item)) {
-         if (moveSkillToActive(item).moved) activeCount++;
-      }
+  const inVault = fs.readdirSync(paths.vault);
+  for (const item of inVault) {
+    if (item === 'state.json' || !fs.statSync(path.join(paths.vault, item)).isDirectory()) continue;
+    if (shouldBeActive.has(item)) {
+      moveSkill(item, true);
+      activeCount++;
     }
   }
 
@@ -451,11 +497,16 @@ function syncStateWithFilesystem() {
 
 // ─── Start ──────────────────────────────────────────────────
 
-syncStateWithFilesystem();
+try {
+  syncStateWithFilesystem();
+} catch(e) {
+  console.error('Failed to sync on startup:', e.message);
+}
 
 app.listen(PORT, () => {
-  console.log(`\n🏛️  AiSkillVaultApp running at http://localhost:${PORT}`);
-  console.log(`📁  Skills dir: ${SKILLS_DIR}`);
-  console.log(`🔒  Vault dir:  ${VAULT_DIR}`);
+  const paths = getPaths();
+  console.log(`\n🏛️  AI Awesome Skills Vault running at http://localhost:${PORT}`);
+  console.log(`📁  Skills dir: ${paths.skills}`);
+  console.log(`🔒  Vault dir:  ${paths.vault}`);
   console.log(`📦  Bundles:    ${BUNDLES_FILE}\n`);
 });
