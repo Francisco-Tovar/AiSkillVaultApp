@@ -19,7 +19,7 @@ const VAULT_DIR = path.join(ANTIGRAVITY_DIR, 'skills-vault');
 const STATE_FILE = path.join(VAULT_DIR, 'state.json');
 const BUNDLES_FILE = path.join(__dirname, 'bundles.json');
 
-// Protected items that should never be moved
+// Protected items that should never be moved (only true system files, NOT skill folders)
 const PROTECTED_ITEMS = new Set([
   '.antigravity-install-manifest.json',
   '.gitignore',
@@ -33,9 +33,6 @@ const PROTECTED_ITEMS = new Set([
   'pptx',
   'xlsx',
   'node_modules',
-  'libreoffice',
-  'linear',
-  'security',
 ]);
 
 app.use(express.json());
@@ -134,6 +131,80 @@ function getSkillsUsedByActiveBundles(bundlesData, state, excludeBundleId) {
 }
 
 // ─── API Routes ─────────────────────────────────────────────
+
+// Individual skill activate
+app.post('/api/skills/:name/activate', (req, res) => {
+  try {
+    const skillName = req.params.name;
+    const result = moveSkillToActive(skillName);
+    res.json({ skill: skillName, ...result, activeSkills: countActiveSkills(), vaultedSkills: countVaultedSkills() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Individual skill deactivate
+app.post('/api/skills/:name/deactivate', (req, res) => {
+  try {
+    const skillName = req.params.name;
+    const result = moveSkillToVault(skillName);
+    res.json({ skill: skillName, ...result, activeSkills: countActiveSkills(), vaultedSkills: countVaultedSkills() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// All individual skills with status
+app.get('/api/skills', (req, res) => {
+  try {
+    const bundlesData = loadBundles();
+    const state = loadState();
+
+    // Build map: skillName -> { meta, bundles[] }
+    const skillMap = {};
+    for (const bundle of bundlesData.bundles) {
+      for (const skillName of bundle.skills) {
+        if (!skillMap[skillName]) {
+          skillMap[skillName] = {
+            name: skillName,
+            meta: bundle.skillsMeta?.[skillName] || {},
+            bundles: [],
+          };
+        }
+        skillMap[skillName].bundles.push({
+          id: bundle.id,
+          name: bundle.name,
+          emoji: bundle.emoji,
+          active: state.activeBundles.includes(bundle.id),
+        });
+      }
+    }
+
+    // Also include skills that exist in skills/ or vault but aren't in any bundle
+    const allDirs = new Set();
+    if (fs.existsSync(SKILLS_DIR)) {
+      fs.readdirSync(SKILLS_DIR).forEach(i => {
+        if (!PROTECTED_ITEMS.has(i) && fs.statSync(path.join(SKILLS_DIR, i)).isDirectory()) allDirs.add(i);
+      });
+    }
+    if (fs.existsSync(VAULT_DIR)) {
+      fs.readdirSync(VAULT_DIR).forEach(i => {
+        if (i !== 'state.json' && fs.statSync(path.join(VAULT_DIR, i)).isDirectory()) allDirs.add(i);
+      });
+    }
+    for (const dir of allDirs) {
+      if (!skillMap[dir]) {
+        skillMap[dir] = { name: dir, meta: {}, bundles: [] };
+      }
+    }
+
+    const skills = Object.values(skillMap).map(s => ({
+      ...s,
+      active: isSkillActive(s.name),
+      activatedByBundle: s.bundles.some(b => b.active),
+    })).sort((a, b) => a.name.localeCompare(b.name));
+
+    res.json({ skills, stats: { total: skills.length, active: skills.filter(s => s.active).length, vaulted: skills.filter(s => !s.active).length } });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+
 
 // Get all bundles with activation status
 app.get('/api/bundles', (req, res) => {
@@ -327,7 +398,60 @@ app.post('/api/bundles/deactivate-all', (req, res) => {
   }
 });
 
+// ─── Startup Synchronization ──────────────────────────────────
+
+function syncStateWithFilesystem() {
+  console.log('🔄 Sychronizing bundles with filesystem to ensure match...');
+  const bundlesData = loadBundles();
+  const state = loadState();
+  
+  // 1. Figure out exactly what skills SHOULD be active
+  const shouldBeActive = new Set();
+  for (const bundle of bundlesData.bundles) {
+    if (state.activeBundles.includes(bundle.id)) {
+      for (const skill of bundle.skills) {
+        shouldBeActive.add(skill);
+      }
+    }
+  }
+
+  let vaultCount = 0;
+  let activeCount = 0;
+
+  // 2. Vault any skill in skills/ that shouldn't be active
+  if (fs.existsSync(SKILLS_DIR)) {
+    const inSkills = fs.readdirSync(SKILLS_DIR);
+    for (const item of inSkills) {
+      if (PROTECTED_ITEMS.has(item)) continue;
+      const fullPath = path.join(SKILLS_DIR, item);
+      if (fs.statSync(fullPath).isDirectory() && !shouldBeActive.has(item)) {
+        if (moveSkillToVault(item).moved) vaultCount++;
+      }
+    }
+  }
+
+  // 3. Activate any skill in skills-vault/ that should be active
+  if (fs.existsSync(VAULT_DIR)) {
+    const inVault = fs.readdirSync(VAULT_DIR);
+    for (const item of inVault) {
+      if (item === 'state.json') continue;
+      const fullPath = path.join(VAULT_DIR, item);
+      if (fs.statSync(fullPath).isDirectory() && shouldBeActive.has(item)) {
+         if (moveSkillToActive(item).moved) activeCount++;
+      }
+    }
+  }
+
+  if (activeCount > 0 || vaultCount > 0) {
+    console.log(`✅ Sync complete: Moved ${vaultCount} to vault, restored ${activeCount} to active.`);
+  } else {
+    console.log('✅ Folders already perfectly match the active bundles state.');
+  }
+}
+
 // ─── Start ──────────────────────────────────────────────────
+
+syncStateWithFilesystem();
 
 app.listen(PORT, () => {
   console.log(`\n🏛️  AiSkillVaultApp running at http://localhost:${PORT}`);
