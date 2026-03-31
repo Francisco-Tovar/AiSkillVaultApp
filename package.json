@@ -1,0 +1,16 @@
+{
+  "name": "ai-skill-vault-app",
+  "version": "1.0.0",
+  "description": "Manage Antigravity skill bundles — toggle curated packs on/off to control context window usage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate": "node generate-bundles.js",
+    "dev": "node server.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

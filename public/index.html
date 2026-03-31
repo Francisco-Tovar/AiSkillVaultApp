@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Vault — Antigravity Bundle Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #0a0b0f;
+      --bg-secondary: #12131a;
+      --bg-card: rgba(22, 24, 35, 0.7);
+      --bg-card-hover: rgba(30, 33, 48, 0.85);
+      --bg-glass: rgba(255, 255, 255, 0.03);
+      --border-primary: rgba(255, 255, 255, 0.07);
+      --border-active: rgba(16, 185, 129, 0.35);
+      --text-primary: #e8eaed;
+      --text-secondary: #8b8fa3;
+      --text-muted: #5a5e72;
+      --accent-primary: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.12);
+      --accent-green: #10b981;
+      --accent-green-glow: rgba(16, 185, 129, 0.12);
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-red-glow: rgba(239, 68, 68, 0.1);
+      --accent-cyan: #06b6d4;
+      --radius-sm: 7px;
+      --radius-md: 11px;
+      --radius-lg: 14px;
+      --shadow-card: 0 2px 10px rgba(0,0,0,0.25);
+      --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.06), transparent),
+                  radial-gradient(ellipse 60% 50% at 80% 50%, rgba(6,182,212,0.03), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; padding: 0 20px 48px; }
+
+    /* ── Header ─────────────────────────────────── */
+    .header {
+      padding: 28px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .header-left h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-primary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-left p { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-card-hover); border-color: rgba(255,255,255,0.12); }
+    .btn-activate { border-color: rgba(16,185,129,0.3); }
+    .btn-activate:hover { border-color: var(--accent-green); background: var(--accent-green-glow); color: #6ee7b7; }
+    .btn-deactivate { border-color: rgba(239,68,68,0.25); }
+    .btn-deactivate:hover { border-color: var(--accent-red); background: var(--accent-red-glow); color: #fca5a5; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ── Stats Bar ─────────────────────────────── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .stat-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .stat-value { font-size: 28px; font-weight: 700; margin-top: 3px; letter-spacing: -1px; }
+    .stat-value.purple { color: var(--accent-primary); }
+    .stat-value.green  { color: var(--accent-green); }
+    .stat-value.amber  { color: var(--accent-amber); }
+    .stat-value.cyan   { color: var(--accent-cyan); }
+
+    /* ── Toolbar (search + view toggle) ────────── */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .search-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .search-wrap input::placeholder { color: var(--text-muted); }
+    .search-wrap input:focus { border-color: rgba(99,102,241,0.4); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .view-toggle {
+      display: flex;
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      padding: 8px 13px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .view-btn:hover { color: var(--text-secondary); background: var(--bg-glass); }
+    .view-btn.active { background: var(--bg-card); color: var(--text-primary); }
+
+    /* ── Sections ───────────────────────────────── */
+    .section { margin-bottom: 28px; }
+
+    .section-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-count {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      padding: 1px 7px;
+      border-radius: 100px;
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .active-section .section-header { color: var(--accent-green); border-color: rgba(16,185,129,0.2); }
+    .active-section .section-count { background: var(--accent-green-glow); border-color: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+    /* ── Cards Grid ─────────────────────────────── */
+    .bundles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    /* ── Bundle Card ───────────────────────────── */
+    .bundle-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px 10px;
+      backdrop-filter: blur(12px);
+      transition: all var(--transition);
+      box-shadow: var(--shadow-card);
+    }
+
+    .bundle-card:hover { border-color: rgba(255,255,255,0.11); transform: translateY(-1px); }
+    .bundle-card.active { border-color: var(--border-active); box-shadow: var(--shadow-card), 0 0 16px var(--accent-green-glow); }
+
+    .bundle-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* ── Toggle on LEFT ─────────────────────────── */
+    .toggle-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding-top: 1px;
+    }
+
+    .toggle-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .toggle-label.on  { color: var(--accent-green); }
+    .toggle-label.off { color: var(--text-muted); }
+
+    .toggle {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle input { display: none; }
+
+    .toggle .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.07);
+      border-radius: 100px;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: all 230ms ease;
+    }
+
+    .toggle .slider::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: all 230ms ease;
+    }
+
+    .toggle input:checked + .slider {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(16,185,129,0.4);
+    }
+
+    .toggle input:checked + .slider::after {
+      transform: translateX(16px);
+      background: white;
+    }
+
+    .toggle.loading .slider::after { animation: pulse 0.8s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* ── Bundle Info ────────────────────────────── */
+    .bundle-info { flex: 1; min-width: 0; }
+
+    .bundle-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .bundle-emoji { font-size: 14px; }
+
+    .bundle-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .bundle-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+
+    .badge-skills { background: var(--accent-glow); border-color: rgba(99,102,241,0.2); color: #a5b4fc; }
+    .badge-safe   { background: var(--accent-green-glow); border-color: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+    /* ── Skills expand ──────────────────────────── */
+    .skills-toggle {
+      margin-top: 9px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 5px 0;
+      text-align: left;
+      transition: color var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .skills-toggle:hover { color: var(--text-secondary); }
+    .skills-toggle .arrow { display: inline-block; transition: transform 200ms ease; font-size: 9px; }
+    .skills-toggle.expanded .arrow { transform: rotate(90deg); }
+
+    .skills-list {
+      display: none;
+      margin-top: 7px;
+      padding: 8px 10px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-sm);
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .skills-list.show { display: block; animation: fadeIn 180ms ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .skill-item {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .skill-item:last-child { border-bottom: none; }
+
+    .skill-status {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .skill-status.active   { background: var(--accent-green); box-shadow: 0 0 5px var(--accent-green); }
+    .skill-status.inactive { background: var(--text-muted); }
+
+    .skill-details { flex: 1; min-width: 0; }
+
+    .skill-name-row {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .skill-meta-badge {
+      font-size: 9px;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+
+    .risk-safe      { background: rgba(16,185,129,0.1);  border-color: rgba(16,185,129,0.2);  color: #6ee7b7; }
+    .risk-unknown   { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.07); color: var(--text-muted); }
+    .risk-critical  { background: rgba(239,68,68,0.1);   border-color: rgba(239,68,68,0.2);   color: #fca5a5; }
+    .risk-offensive { background: rgba(245,158,11,0.1);  border-color: rgba(245,158,11,0.2);  color: #fcd34d; }
+    .source-community { background: rgba(6,182,212,0.08); border-color: rgba(6,182,212,0.15); color: #67e8f9; }
+    .source-personal  { background: rgba(168,85,247,0.08); border-color: rgba(168,85,247,0.15); color: #c4b5fd; }
+
+    .skill-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ── LIST VIEW ──────────────────────────────── */
+    .bundles-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .bundle-list-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+    }
+
+    .bundle-list-item:hover { border-color: rgba(255,255,255,0.1); }
+    .bundle-list-item.active { border-color: rgba(16,185,129,0.25); }
+
+    .bundle-list-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+    }
+
+    .list-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .list-toggle-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      width: 22px;
+    }
+    .list-toggle-label.on  { color: var(--accent-green); }
+    .list-toggle-label.off { color: var(--text-muted); }
+
+    .list-name {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .list-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .list-expand-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .list-expand-btn:hover { color: var(--text-secondary); background: var(--bg-glass); }
+
+    /* ── Toast ──────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      animation: toastIn 280ms ease forwards;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 340px;
+    }
+
+    .toast.success { border-color: rgba(16,185,129,0.3); }
+    .toast.error   { border-color: rgba(239,68,68,0.3); }
+    .toast.removing { animation: toastOut 280ms ease forwards; }
+
+    @keyframes toastIn  { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); }   to { opacity: 0; transform: translateX(30px); } }
+
+    /* ── Loading Overlay ───────────────────────── */
+    .loading-overlay {
+      position: fixed; inset: 0;
+      background: rgba(10, 11, 15, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      backdrop-filter: blur(4px);
+    }
+
+    .loading-overlay.hidden { display: none; }
+
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border-primary);
+      border-top-color: var(--accent-green);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+
+    @media (max-width: 700px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .bundles-grid { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <h1>🏛️ Skill Vault</h1>
+        <p>Manage Antigravity skill bundles — toggle packs on/off to control context usage</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-activate" id="activateAll">⬆ Activate All</button>
+        <button class="btn btn-deactivate" id="deactivateAll">⬇ Vault All</button>
+      </div>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Active Bundles</div>
+        <div class="stat-value purple" id="statActiveBundles">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Skills</div>
+        <div class="stat-value green" id="statActiveSkills">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Vaulted Skills</div>
+        <div class="stat-value amber" id="statVaultedSkills">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Bundles</div>
+        <div class="stat-value cyan" id="statTotalBundles">—</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search bundles or skills..." />
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="viewCards" title="Card view">⊞ Cards</button>
+        <button class="view-btn" id="viewList" title="List view">☰ List</button>
+      </div>
+    </div>
+
+    <div id="bundlesContainer"></div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ─── State ──────────────────────────────────
+    let bundlesData = null;
+    let viewMode = 'cards'; // 'cards' | 'list'
+
+    // ─── API ────────────────────────────────────
+    async function fetchBundles() {
+      const res = await fetch('/api/bundles');
+      if (!res.ok) throw new Error('Failed to fetch bundles');
+      return res.json();
+    }
+
+    async function toggleBundle(id, activate) {
+      const url = activate ? `/api/bundles/${id}/activate` : `/api/bundles/${id}/deactivate`;
+      const res = await fetch(url, { method: 'POST' });
+      if (!res.ok) throw new Error('Toggle failed');
+      return res.json();
+    }
+
+    // ─── Toast ──────────────────────────────────
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `${type === 'success' ? '✅' : '❌'} ${msg}`;
+      c.appendChild(t);
+      setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 280); }, 3000);
+    }
+
+    // ─── Stats ──────────────────────────────────
+    function updateStats(stats) {
+      document.getElementById('statActiveBundles').textContent = stats.activeBundles;
+      document.getElementById('statActiveSkills').textContent  = stats.activeSkills;
+      document.getElementById('statVaultedSkills').textContent = stats.vaultedSkills;
+      document.getElementById('statTotalBundles').textContent  = stats.totalBundles;
+    }
+
+    // ─── Helpers ────────────────────────────────
+    function escapeHtml(s) {
+      if (!s) return '';
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function getRiskClass(r) {
+      return { safe: 'risk-safe', unknown: 'risk-unknown', critical: 'risk-critical', offensive: 'risk-offensive', none: 'risk-safe' }[r] || 'risk-unknown';
+    }
+
+    function getSourceLabel(s) {
+      if (!s || s === 'unknown') return '';
+      if (s.includes('vibeship')) return 'vibeship';
+      if (s.includes('community')) return 'community';
+      return s.length > 12 ? '' : s;
+    }
+
+    function getSourceClass(s) {
+      return (!s || s.includes('community') || s.includes('vibeship')) ? 'source-community' : 'source-personal';
+    }
+
+    function cleanName(name) {
+      return name.replace(/^[\p{Emoji_Presentation}\p{Emoji}\uFE0F\s]*/u, '').trim();
+    }
+
+    // ─── Card Template ───────────────────────────
+    function renderBundleCard(b) {
+      const active = b.active;
+      const name   = cleanName(b.name);
+      const uid    = `card-${b.id}`;
+      return `
+        <div class="bundle-card ${active ? 'active' : ''}" data-bundle-id="${b.id}">
+          <div class="bundle-top">
+            <div class="toggle-wrap">
+              <label class="toggle" data-id="${b.id}">
+                <input type="checkbox" ${active ? 'checked' : ''} />
+                <span class="slider"></span>
+              </label>
+              <span class="toggle-label ${active ? 'on' : 'off'}">${active ? 'ON' : 'OFF'}</span>
+            </div>
+            <div class="bundle-info">
+              <div class="bundle-name">
+                <span class="bundle-emoji">${b.emoji}</span>
+                ${escapeHtml(name)}
+              </div>
+              <div class="bundle-desc">${escapeHtml(b.description)}</div>
+              <div class="bundle-badges">
+                <span class="badge badge-skills">${b.activeSkillCount}/${b.totalSkillCount} skills</span>
+                ${b.pluginStatus ? `<span class="badge badge-safe">${escapeHtml(b.pluginStatus.split('·')[0].trim())}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <button class="skills-toggle" data-target="${uid}">
+            <span class="arrow">▶</span> ${b.totalSkillCount} skills
+          </button>
+          <div class="skills-list" id="${uid}">
+            ${b.skills.map(s => renderSkillItem(s, b.skillsMeta[s])).join('')}
+          </div>
+        </div>`;
+    }
+
+    // ─── List Item Template ──────────────────────
+    function renderBundleListItem(b) {
+      const active = b.active;
+      const name   = cleanName(b.name);
+      const uid    = `list-${b.id}`;
+      return `
+        <div class="bundle-list-item ${active ? 'active' : ''}" data-bundle-id="${b.id}">
+          <div class="bundle-list-row">
+            <div class="list-toggle-wrap">
+              <label class="toggle" data-id="${b.id}">
+                <input type="checkbox" ${active ? 'checked' : ''} />
+                <span class="slider"></span>
+              </label>
+              <span class="list-toggle-label ${active ? 'on' : 'off'}">${active ? 'ON' : 'OFF'}</span>
+            </div>
+            <div class="list-name">
+              <span>${b.emoji}</span>
+              ${escapeHtml(name)}
+            </div>
+            <div class="list-meta">
+              <span class="badge badge-skills">${b.activeSkillCount}/${b.totalSkillCount}</span>
+            </div>
+            <button class="list-expand-btn" data-target="${uid}" title="View skills">▶</button>
+          </div>
+          <div class="skills-list" id="${uid}" style="margin: 0 12px 8px; border-radius: 6px;">
+            ${b.skills.map(s => renderSkillItem(s, b.skillsMeta[s])).join('')}
+          </div>
+        </div>`;
+    }
+
+    // ─── Skill Item ──────────────────────────────
+    function renderSkillItem(name, meta) {
+      if (!meta) meta = { name, exists: false, description: '', risk: 'unknown', source: 'unknown' };
+      const isActive   = meta.exists !== false;
+      const riskLabel  = meta.risk || 'unknown';
+      const srcLabel   = getSourceLabel(meta.source);
+      return `
+        <div class="skill-item">
+          <div class="skill-status ${isActive ? 'active' : 'inactive'}"></div>
+          <div class="skill-details">
+            <div class="skill-name-row">
+              ${escapeHtml(name)}
+              <span class="skill-meta-badge ${getRiskClass(riskLabel)}">${riskLabel}</span>
+              ${srcLabel ? `<span class="skill-meta-badge ${getSourceClass(meta.source)}">${srcLabel}</span>` : ''}
+            </div>
+            ${meta.description ? `<div class="skill-desc">${escapeHtml(meta.description)}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    // ─── Main Render ─────────────────────────────
+    function renderBundles(data, filter = '') {
+      const container = document.getElementById('bundlesContainer');
+      const fl = filter.toLowerCase();
+
+      // Filter
+      const visible = data.bundles.filter(b => {
+        if (!fl) return true;
+        return b.name.toLowerCase().includes(fl)
+            || b.description.toLowerCase().includes(fl)
+            || b.skills.some(s => s.toLowerCase().includes(fl));
+      });
+
+      // Split active vs inactive
+      const active   = visible.filter(b => b.active);
+      const inactive = visible.filter(b => !b.active);
+
+      let html = '';
+
+      // ── Active section ─────────────────────────
+      if (active.length > 0) {
+        html += `<div class="section active-section">
+          <div class="section-header">
+            ⚡ Active Bundles
+            <span class="section-count">${active.length}</span>
+          </div>
+          ${viewMode === 'list'
+            ? `<div class="bundles-list">${active.map(renderBundleListItem).join('')}</div>`
+            : `<div class="bundles-grid">${active.map(renderBundleCard).join('')}</div>`
+          }
+        </div>`;
+      }
+
+      // ── Inactive grouped by section ────────────
+      const sections = {};
+      for (const b of inactive) {
+        const sec = b.section || 'Other';
+        if (!sections[sec]) sections[sec] = [];
+        sections[sec].push(b);
+      }
+
+      for (const [sec, bundles] of Object.entries(sections)) {
+        html += `<div class="section">
+          <div class="section-header">
+            ${escapeHtml(sec)}
+            <span class="section-count">${bundles.length}</span>
+          </div>
+          ${viewMode === 'list'
+            ? `<div class="bundles-list">${bundles.map(renderBundleListItem).join('')}</div>`
+            : `<div class="bundles-grid">${bundles.map(renderBundleCard).join('')}</div>`
+          }
+        </div>`;
+      }
+
+      if (!html) {
+        html = '<p style="color:var(--text-muted);text-align:center;padding:48px;">No bundles match your search.</p>';
+      }
+
+      container.innerHTML = html;
+
+      // Attach toggle listeners
+      container.querySelectorAll('.toggle input').forEach(input => {
+        input.addEventListener('change', handleToggle);
+      });
+
+      // Attach expand listeners (cards + list)
+      container.querySelectorAll('.skills-toggle, .list-expand-btn').forEach(btn => {
+        btn.addEventListener('click', handleExpand);
+      });
+    }
+
+    // ─── Event Handlers ─────────────────────────
+    async function handleToggle(e) {
+      const input    = e.target;
+      const label    = input.closest('.toggle');
+      const bundleId = label.dataset.id;
+      const activate = input.checked;
+
+      label.classList.add('loading');
+
+      try {
+        const result = await toggleBundle(bundleId, activate);
+        showToast(
+          `${activate ? '▶ Activated' : '⏸ Vaulted'} — ${result.activeSkills} active skills`,
+          'success'
+        );
+        await refreshAll();
+      } catch (err) {
+        input.checked = !activate;
+        showToast(`Failed: ${err.message}`, 'error');
+      } finally {
+        label.classList.remove('loading');
+      }
+    }
+
+    function handleExpand(e) {
+      const btn      = e.currentTarget;
+      const targetId = btn.dataset.target;
+      const list     = document.getElementById(targetId);
+      if (!list) return;
+      const isOpen   = list.classList.contains('show');
+      list.classList.toggle('show');
+      btn.classList.toggle('expanded');
+      const arrow = btn.querySelector('.arrow');
+      if (arrow) arrow.style.transform = isOpen ? '' : 'rotate(90deg)';
+      else btn.style.transform = isOpen ? '' : 'rotate(90deg)';
+    }
+
+    async function refreshAll() {
+      const data = await fetchBundles();
+      bundlesData = data;
+      updateStats(data.stats);
+      renderBundles(data, document.getElementById('searchInput').value);
+    }
+
+    // ─── Init ───────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await refreshAll();
+      } catch (err) {
+        showToast(`Error loading: ${err.message}`, 'error');
+      } finally {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+      }
+
+      // Search
+      let st;
+      document.getElementById('searchInput').addEventListener('input', e => {
+        clearTimeout(st);
+        st = setTimeout(() => renderBundles(bundlesData, e.target.value), 200);
+      });
+
+      // View toggle
+      document.getElementById('viewCards').addEventListener('click', () => {
+        viewMode = 'cards';
+        document.getElementById('viewCards').classList.add('active');
+        document.getElementById('viewList').classList.remove('active');
+        renderBundles(bundlesData, document.getElementById('searchInput').value);
+      });
+
+      document.getElementById('viewList').addEventListener('click', () => {
+        viewMode = 'list';
+        document.getElementById('viewList').classList.add('active');
+        document.getElementById('viewCards').classList.remove('active');
+        renderBundles(bundlesData, document.getElementById('searchInput').value);
+      });
+
+      // Activate All
+      document.getElementById('activateAll').addEventListener('click', async () => {
+        if (!confirm('Restore ALL skills from vault? This will make all 1300+ skills active.')) return;
+        document.getElementById('loadingOverlay').classList.remove('hidden');
+        try {
+          const r = await fetch('/api/bundles/activate-all', { method: 'POST' }).then(r => r.json());
+          showToast(`All activated — ${r.activeSkills} skills active`, 'success');
+          await refreshAll();
+        } catch (err) {
+          showToast(`Error: ${err.message}`, 'error');
+        } finally {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+      });
+
+      // Vault All
+      document.getElementById('deactivateAll').addEventListener('click', async () => {
+        if (!confirm('Vault ALL skills? Protected items remain. Re-activate anytime.')) return;
+        document.getElementById('loadingOverlay').classList.remove('hidden');
+        try {
+          const r = await fetch('/api/bundles/deactivate-all', { method: 'POST' }).then(r => r.json());
+          showToast(`All vaulted — ${r.vaultedSkills} skills stored`, 'success');
+          await refreshAll();
+        } catch (err) {
+          showToast(`Error: ${err.message}`, 'error');
+        } finally {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
