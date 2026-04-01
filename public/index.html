@@ -460,7 +460,8 @@
       border-bottom: 1px solid var(--border-primary);
       padding-bottom: 0;
       position: sticky !important;
-      top: 66px !important; /* Match header height */
+      top: 66px !important;
+      /* Match header height */
       z-index: 90 !important;
       background: var(--bg-primary) !important;
       backdrop-filter: blur(20px);
@@ -477,6 +478,7 @@
         top: 0 !important;
         z-index: 100 !important;
       }
+
       .tab-nav {
         position: sticky !important;
         top: 66px !important;
@@ -524,7 +526,8 @@
       display: block;
     }
 
-    .toolbar, .skill-filter-bar {
+    .toolbar,
+    .skill-filter-bar {
       display: flex;
       gap: 8px;
       align-items: center;
@@ -766,8 +769,15 @@
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
     }
 
     .star-toggle {
@@ -779,12 +789,12 @@
       margin-top: 4px;
       opacity: 0.5;
     }
-    
+
     .star-toggle:hover {
       opacity: 1;
       transform: scale(1.2);
     }
-    
+
     .star-toggle.favorited {
       color: var(--accent-amber);
       opacity: 1;
@@ -1212,7 +1222,8 @@
       border: 1px solid var(--border-primary);
       border-radius: var(--radius-sm);
       display: flex;
-      flex-direction: column; /* Stack vertically for more horizontal space */
+      flex-direction: column;
+      /* Stack vertically for more horizontal space */
       gap: 10px;
       padding: 12px 14px;
       transition: all var(--transition);
@@ -1276,17 +1287,17 @@
       gap: 5px;
       flex-shrink: 0;
       align-items: center;
-      flex-direction: row; 
+      flex-direction: row;
       flex-wrap: wrap;
       justify-content: flex-start;
       padding-top: 4px;
-      border-top: 1px solid rgba(255,255,255,0.15);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .skill-row.expanded .skill-row-bundles {
       max-width: none;
     }
-    
+
     .skill-row.expanded .skill-row-bundles .bundle-pill {
       margin-bottom: 2px;
     }
@@ -1316,13 +1327,13 @@
     }
 
     .desc-toggle-label {
-      display: flex; 
-      align-items: center; 
-      gap: 6px; 
-      cursor: pointer; 
-      font-size: 11px; 
-      color: var(--text-secondary); 
-      margin-right: 8px; 
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-right: 8px;
       white-space: nowrap;
       height: 100%;
     }
@@ -1693,8 +1704,17 @@
     }
 
     @keyframes spinPulse {
-      0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
-      50% { transform: rotate(180deg) scale(0.9); opacity: 0.6; }
+
+      0%,
+      100% {
+        transform: rotate(0deg) scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: rotate(180deg) scale(0.9);
+        opacity: 0.6;
+      }
     }
 
     @media (max-width: 700px) {
@@ -1734,7 +1754,7 @@
         <button class="btn btn-deactivate" id="deactivateAll">⬇ Vault All</button>
       </div>
     </header>
-    
+
     <div class="stats-bar">
       <div class="stat-card">
         <div class="stat-label">Active Bundles</div>
@@ -1780,7 +1800,8 @@
           <input type="text" id="skillSearchInput" placeholder="Search skills..." />
         </div>
         <label class="desc-toggle-label">
-          <input type="checkbox" id="toggleAllSkillsDesc" onchange="renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter)">
+          <input type="checkbox" id="toggleAllSkillsDesc"
+            onchange="renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter)">
           <span>Details</span>
         </label>
         <div style="display:flex; gap:6px;">
@@ -1943,8 +1964,11 @@
   <div class="modal-overlay" id="settingsModal">
     <div class="modal" style="position:relative; overflow:hidden;">
       <!-- Update spinner overlay -->
-      <div id="settingsUpdatingOverlay" style="display:none; position:absolute; inset:0; background:rgba(5,7,10,0.88); z-index:20; flex-direction:column; align-items:center; justify-content:center; gap:16px; backdrop-filter:blur(4px);">
-        <img src="/app-icon.png" style="width:64px; height:64px; border-radius:16px; animation: spinPulse 1.2s ease-in-out infinite;" alt="Updating...">
+      <div id="settingsUpdatingOverlay"
+        style="display:none; position:absolute; inset:0; background:rgba(5,7,10,0.88); z-index:20; flex-direction:column; align-items:center; justify-content:center; gap:16px; backdrop-filter:blur(4px);">
+        <img src="/app-icon.png"
+          style="width:64px; height:64px; border-radius:16px; animation: spinPulse 1.2s ease-in-out infinite;"
+          alt="Updating...">
         <div style="font-size:15px; font-weight:600; color:var(--text-primary);">Updating Library...</div>
         <div id="settingsUpdateStatus" style="font-size:13px; color:var(--accent-amber);">Preparing...</div>
       </div>
@@ -1953,10 +1977,12 @@
         <button class="modal-close" id="settingsModalClose">✕</button>
       </div>
       <div class="modal-body">
-        
+
         <!-- Theme Settings -->
         <div style="margin-bottom: 24px;">
-          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-secondary);">VAULT APPEARANCE</label>
+          <label
+            style="display:block; font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-secondary);">VAULT
+            APPEARANCE</label>
           <div style="display:flex; gap:8px; align-items: center;">
             <select class="form-input theme-select" id="themeDropdown" style="flex:1;">
               <optgroup label="Pro Dark Modes">
@@ -1972,176 +1998,186 @@
                 <option value="custom">✨ Custom Studio</option>
               </optgroup>
             </select>
-            <button class="btn btn-primary" id="openThemeModal" title="Configure Custom Colors" style="display:none; padding:10px 14px;">🛠️ Edit Custom</button>
+            <button class="btn btn-primary" id="openThemeModal" title="Configure Custom Colors"
+              style="display:none; padding:10px 14px;">🛠️ Edit Custom</button>
           </div>
-          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:6px;">Choose a pre-built theme or design your own with the Custom Studio.</p>
+          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:6px;">Choose a pre-built theme or
+            design your own with the Custom Studio.</p>
         </div>
-        
-        <div style="padding-top:20px; border-top: 1px solid var(--border-primary); display: flex; flex-direction: column; gap: 8px;">
-          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary);">LIBRARY MANAGEMENT</label>
-          <button class="btn" style="width:100%; justify-content:center; padding:12px;" id="updateLibraryBtn">⚡ Update Skill Library (CLI)</button>
-          <button class="btn btn-deactivate" style="width:100%; justify-content:center; padding:12px;" id="stopServerBtn">🛑 Stop Server</button>
-          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Terminates the backend process. Use the Restart button on the offline screen to bring it back.</p>
+
+        <div
+          style="padding-top:20px; border-top: 1px solid var(--border-primary); display: flex; flex-direction: column; gap: 8px;">
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary);">LIBRARY
+            MANAGEMENT</label>
+          <button class="btn" style="width:100%; justify-content:center; padding:12px;" id="updateLibraryBtn">⚡ Update
+            Skill Library (CLI)</button>
+          <button class="btn btn-deactivate" style="width:100%; justify-content:center; padding:12px;"
+            id="stopServerBtn">🛑 Stop Server</button>
+          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Terminates the backend
+            process.</p>
         </div>
 
       </div>
     </div>
-  <!-- Confirm Modal -->
-  <div class="modal-overlay" id="confirmModal">
-    <div class="modal-box" style="max-width: 400px; padding: 0; background: var(--bg-secondary); border: 1px solid var(--border-primary); box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
-      <div class="modal-header" style="border-bottom: 1px solid var(--border-primary); padding: 16px 20px;">
-        <div class="modal-title" id="confirmTitle" style="font-size: 15px; font-weight: 700;">Confirm Action</div>
-        <button class="modal-close" id="confirmModalClose">✕</button>
-      </div>
-      <div class="modal-body" id="confirmBody" style="padding: 24px; font-size: 14px; line-height: 1.6; color: var(--text-primary);">
-        Are you sure?
-      </div>
-      <div class="modal-footer" style="padding: 16px 20px; border-top: 1px solid var(--border-primary); display: flex; gap: 10px; justify-content: flex-end;">
-        <button class="btn" id="confirmCancelBtn" style="padding: 10px 20px;">Cancel</button>
-        <button class="btn btn-primary" id="confirmActionBtn" style="padding: 10px 24px;">Confirm</button>
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirmModal">
+      <div class="modal-box"
+        style="max-width: 400px; padding: 0; background: var(--bg-secondary); border: 1px solid var(--border-primary); box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+        <div class="modal-header" style="border-bottom: 1px solid var(--border-primary); padding: 16px 20px;">
+          <div class="modal-title" id="confirmTitle" style="font-size: 15px; font-weight: 700;">Confirm Action</div>
+          <button class="modal-close" id="confirmModalClose">✕</button>
+        </div>
+        <div class="modal-body" id="confirmBody"
+          style="padding: 24px; font-size: 14px; line-height: 1.6; color: var(--text-primary);">
+          Are you sure?
+        </div>
+        <div class="modal-footer"
+          style="padding: 16px 20px; border-top: 1px solid var(--border-primary); display: flex; gap: 10px; justify-content: flex-end;">
+          <button class="btn" id="confirmCancelBtn" style="padding: 10px 20px;">Cancel</button>
+          <button class="btn btn-primary" id="confirmActionBtn" style="padding: 10px 24px;">Confirm</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <script>
-    // ─── State ──────────────────────────────────
-    let bundlesData = null;
-    let skillsData = null;
-    let viewMode = 'cards';   // 'cards' | 'list'
-    let currentTab = 'bundles'; // 'bundles' | 'skills'
-    let skillFilter = 'all';     // 'all' | 'active' | 'vaulted'
+    <script>
+      // ─── State ──────────────────────────────────
+      let bundlesData = null;
+      let skillsData = null;
+      let viewMode = 'cards';   // 'cards' | 'list'
+      let currentTab = 'bundles'; // 'bundles' | 'skills'
+      let skillFilter = 'all';     // 'all' | 'active' | 'vaulted'
 
-    // ─── API ────────────────────────────────────
-    async function fetchBundles() {
-      const res = await fetch('/api/bundles');
-      if (!res.ok) throw new Error('Failed to fetch bundles');
-      return res.json();
-    }
+      // ─── API ────────────────────────────────────
+      async function fetchBundles() {
+        const res = await fetch('/api/bundles');
+        if (!res.ok) throw new Error('Failed to fetch bundles');
+        return res.json();
+      }
 
-    async function fetchSkills() {
-      const res = await fetch('/api/skills');
-      if (!res.ok) throw new Error('Failed to fetch skills');
-      return res.json();
-    }
+      async function fetchSkills() {
+        const res = await fetch('/api/skills');
+        if (!res.ok) throw new Error('Failed to fetch skills');
+        return res.json();
+      }
 
-    async function toggleBundle(id, activate) {
-      const url = activate ? `/api/bundles/${id}/activate` : `/api/bundles/${id}/deactivate`;
-      const res = await fetch(url, { method: 'POST' });
-      if (!res.ok) throw new Error('Toggle failed');
-      return res.json();
-    }
+      async function toggleBundle(id, activate) {
+        const url = activate ? `/api/bundles/${id}/activate` : `/api/bundles/${id}/deactivate`;
+        const res = await fetch(url, { method: 'POST' });
+        if (!res.ok) throw new Error('Toggle failed');
+        return res.json();
+      }
 
-    async function toggleSkill(name, activate) {
-      const url = activate ? `/api/skills/${encodeURIComponent(name)}/activate` : `/api/skills/${encodeURIComponent(name)}/deactivate`;
-      const res = await fetch(url, { method: 'POST' });
-      if (!res.ok) throw new Error('Toggle skill failed');
-      return res.json();
-    }
+      async function toggleSkill(name, activate) {
+        const url = activate ? `/api/skills/${encodeURIComponent(name)}/activate` : `/api/skills/${encodeURIComponent(name)}/deactivate`;
+        const res = await fetch(url, { method: 'POST' });
+        if (!res.ok) throw new Error('Toggle skill failed');
+        return res.json();
+      }
 
-    // ─── Confirm Modal ──────────────────────────
-    let confirmResolver = null;
-    function showConfirm(title, message) {
-      return new Promise(resolve => {
-        document.getElementById('confirmTitle').textContent = title;
-        document.getElementById('confirmBody').textContent = message;
-        document.getElementById('confirmModal').classList.add('show');
-        confirmResolver = resolve;
-      });
-    }
+      // ─── Confirm Modal ──────────────────────────
+      let confirmResolver = null;
+      function showConfirm(title, message) {
+        return new Promise(resolve => {
+          document.getElementById('confirmTitle').textContent = title;
+          document.getElementById('confirmBody').textContent = message;
+          document.getElementById('confirmModal').classList.add('show');
+          confirmResolver = resolve;
+        });
+      }
 
-    function closeConfirm(result) {
-      document.getElementById('confirmModal').classList.remove('show');
-      if (confirmResolver) confirmResolver(result);
-      confirmResolver = null;
-    }
+      function closeConfirm(result) {
+        document.getElementById('confirmModal').classList.remove('show');
+        if (confirmResolver) confirmResolver(result);
+        confirmResolver = null;
+      }
 
-    document.getElementById('confirmModalClose').onclick = () => closeConfirm(false);
-    document.getElementById('confirmCancelBtn').onclick = () => closeConfirm(false);
-    document.getElementById('confirmActionBtn').onclick = () => closeConfirm(true);
+      document.getElementById('confirmModalClose').onclick = () => closeConfirm(false);
+      document.getElementById('confirmCancelBtn').onclick = () => closeConfirm(false);
+      document.getElementById('confirmActionBtn').onclick = () => closeConfirm(true);
 
-    // ─── Toast ──────────────────────────────────
-    function showToast(msg, type = 'success') {
-      const c = document.getElementById('toastContainer');
-      const t = document.createElement('div');
-      t.className = `toast ${type}`;
-      t.innerHTML = `${type === 'success' ? '✅' : '❌'} ${msg}`;
-      c.appendChild(t);
-      setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 280); }, 3000);
-    }
+      // ─── Toast ──────────────────────────────────
+      function showToast(msg, type = 'success') {
+        const c = document.getElementById('toastContainer');
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.innerHTML = `${type === 'success' ? '✅' : '❌'} ${msg}`;
+        c.appendChild(t);
+        setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 280); }, 3000);
+      }
 
-    // ─── Stats ──────────────────────────────────
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      
-      const btn = tabId === 'bundles' ? 'tabBundles' : 'tabSkills';
-      const panel = tabId === 'bundles' ? 'panelBundles' : 'panelSkills';
-      const toolbar = tabId === 'bundles' ? 'bundlesToolbar' : 'skillsToolbar';
-      const otherToolbar = tabId === 'bundles' ? 'skillsToolbar' : 'bundlesToolbar';
+      // ─── Stats ──────────────────────────────────
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
 
-      const btnEl = document.getElementById(btn);
-      const panelEl = document.getElementById(panel);
-      const toolbarEl = document.getElementById(toolbar);
-      const otherToolbarEl = document.getElementById(otherToolbar);
+        const btn = tabId === 'bundles' ? 'tabBundles' : 'tabSkills';
+        const panel = tabId === 'bundles' ? 'panelBundles' : 'panelSkills';
+        const toolbar = tabId === 'bundles' ? 'bundlesToolbar' : 'skillsToolbar';
+        const otherToolbar = tabId === 'bundles' ? 'skillsToolbar' : 'bundlesToolbar';
 
-      if (btnEl) btnEl.classList.add('active');
-      if (panelEl) panelEl.classList.add('active');
-      
-      // Toggle toolbar visibility inside the nav bar
-      if (toolbarEl) toolbarEl.style.display = 'flex';
-      if (otherToolbarEl) otherToolbarEl.style.display = 'none';
+        const btnEl = document.getElementById(btn);
+        const panelEl = document.getElementById(panel);
+        const toolbarEl = document.getElementById(toolbar);
+        const otherToolbarEl = document.getElementById(otherToolbar);
 
-      localStorage.setItem('activeTab', tabId);
-      
-      // Load/Render skills if switching to skills tab
-      if (tabId === 'skills') {
-        if (skillsData) {
-          renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter);
-        } else {
-          refreshSkills();
+        if (btnEl) btnEl.classList.add('active');
+        if (panelEl) panelEl.classList.add('active');
+
+        // Toggle toolbar visibility inside the nav bar
+        if (toolbarEl) toolbarEl.style.display = 'flex';
+        if (otherToolbarEl) otherToolbarEl.style.display = 'none';
+
+        localStorage.setItem('activeTab', tabId);
+
+        // Load/Render skills if switching to skills tab
+        if (tabId === 'skills') {
+          if (skillsData) {
+            renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter);
+          } else {
+            refreshSkills();
+          }
         }
       }
-    }
 
-    function updateStats(stats) {
-      const ids = ['statActiveBundles', 'statActiveSkills', 'statVaultedSkills', 'statTotalBundles'];
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = stats[id.charAt(4).toLowerCase() + id.slice(5)];
-      });
-    }
+      function updateStats(stats) {
+        const ids = ['statActiveBundles', 'statActiveSkills', 'statVaultedSkills', 'statTotalBundles'];
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = stats[id.charAt(4).toLowerCase() + id.slice(5)];
+        });
+      }
 
-    // ─── Helpers ────────────────────────────────
-    function escapeHtml(s) {
-      if (!s) return '';
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+      // ─── Helpers ────────────────────────────────
+      function escapeHtml(s) {
+        if (!s) return '';
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
 
-    function getRiskClass(r) {
-      return { safe: 'risk-safe', unknown: 'risk-unknown', critical: 'risk-critical', offensive: 'risk-offensive', none: 'risk-safe' }[r] || 'risk-unknown';
-    }
+      function getRiskClass(r) {
+        return { safe: 'risk-safe', unknown: 'risk-unknown', critical: 'risk-critical', offensive: 'risk-offensive', none: 'risk-safe' }[r] || 'risk-unknown';
+      }
 
-    function getSourceLabel(s) {
-      if (!s || s === 'unknown') return '';
-      if (s.includes('vibeship')) return 'vibeship';
-      if (s.includes('community')) return 'community';
-      return s.length > 12 ? '' : s;
-    }
+      function getSourceLabel(s) {
+        if (!s || s === 'unknown') return '';
+        if (s.includes('vibeship')) return 'vibeship';
+        if (s.includes('community')) return 'community';
+        return s.length > 12 ? '' : s;
+      }
 
-    function getSourceClass(s) {
-      return (!s || s.includes('community') || s.includes('vibeship')) ? 'source-community' : 'source-personal';
-    }
+      function getSourceClass(s) {
+        return (!s || s.includes('community') || s.includes('vibeship')) ? 'source-community' : 'source-personal';
+      }
 
-    function cleanName(name) {
-      return name.replace(/^[\p{Emoji_Presentation}\p{Emoji}\uFE0F\s]*/u, '').trim();
-    }
+      function cleanName(name) {
+        return name.replace(/^[\p{Emoji_Presentation}\p{Emoji}\uFE0F\s]*/u, '').trim();
+      }
 
-    // ─── Card Template ───────────────────────────
-    function renderBundleCard(b) {
-      const active = b.active;
-      const name = cleanName(b.name);
-      const uid = `card-${b.id}`;
-      return `
+      // ─── Card Template ───────────────────────────
+      function renderBundleCard(b) {
+        const active = b.active;
+        const name = cleanName(b.name);
+        const uid = `card-${b.id}`;
+        return `
         <div class="bundle-card ${active ? 'active' : ''}" data-bundle-id="${b.id}">
           <div class="bundle-top">
             <div class="toggle-wrap">
@@ -2176,14 +2212,14 @@
             ${b.skills.map(s => renderSkillItem(s, (b.skillsMeta || {})[s])).join('')}
           </div>
         </div>`;
-    }
+      }
 
-    // ─── List Item Template ──────────────────────
-    function renderBundleListItem(b) {
-      const active = b.active;
-      const name = cleanName(b.name);
-      const uid = `list-${b.id}`;
-      return `
+      // ─── List Item Template ──────────────────────
+      function renderBundleListItem(b) {
+        const active = b.active;
+        const name = cleanName(b.name);
+        const uid = `list-${b.id}`;
+        return `
         <div class="bundle-list-item ${active ? 'active' : ''}" data-bundle-id="${b.id}">
           <div class="bundle-list-row">
             <div class="list-toggle-wrap">
@@ -2215,15 +2251,15 @@
             ${b.skills.map(s => renderSkillItem(s, (b.skillsMeta || {})[s])).join('')}
           </div>
         </div>`;
-    }
+      }
 
-    // ─── Skill Item ──────────────────────────────
-    function renderSkillItem(name, meta) {
-      if (!meta) meta = { name, exists: false, description: '', risk: 'unknown', source: 'unknown' };
-      const isActive = meta.exists !== false;
-      const riskLabel = meta.risk || 'unknown';
-      const srcLabel = getSourceLabel(meta.source);
-      return `
+      // ─── Skill Item ──────────────────────────────
+      function renderSkillItem(name, meta) {
+        if (!meta) meta = { name, exists: false, description: '', risk: 'unknown', source: 'unknown' };
+        const isActive = meta.exists !== false;
+        const riskLabel = meta.risk || 'unknown';
+        const srcLabel = getSourceLabel(meta.source);
+        return `
         <div class="skill-item">
           <div class="skill-status ${isActive ? 'active' : 'inactive'}"></div>
           <div class="skill-details">
@@ -2235,223 +2271,223 @@
             ${meta.description ? `<div class="skill-desc">${escapeHtml(meta.description)}</div>` : ''}
           </div>
         </div>`;
-    }
+      }
 
-    // ─── Main Render ─────────────────────────────
-    function renderBundles(data, filter = '') {
-      const container = document.getElementById('bundlesContainer');
-      const fl = filter.toLowerCase();
+      // ─── Main Render ─────────────────────────────
+      function renderBundles(data, filter = '') {
+        const container = document.getElementById('bundlesContainer');
+        const fl = filter.toLowerCase();
 
-      const visible = data.bundles.filter(b => b.id !== '_unassigned' && b.id !== 'unassigned' && (
-        !fl || b.name.toLowerCase().includes(fl) || b.description.toLowerCase().includes(fl) || b.skills.some(s => s.toLowerCase().includes(fl))
-      ));
+        const visible = data.bundles.filter(b => b.id !== '_unassigned' && b.id !== 'unassigned' && (
+          !fl || b.name.toLowerCase().includes(fl) || b.description.toLowerCase().includes(fl) || b.skills.some(s => s.toLowerCase().includes(fl))
+        ));
 
-      let html = '';
+        let html = '';
 
-      // ── 1. ACTIVE BUNDLES (All Active) ─────────────────
-      const active = visible.filter(b => b.active);
-      if (active.length > 0) {
-        // Hierarchy within active: Customs > Favorites > Rest
-        active.sort((a, b) => {
-          if (a.isCustom !== b.isCustom) return a.isCustom ? -1 : 1;
-          if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
-          return a.name.localeCompare(b.name);
-        });
-        html += `<div class="section active-section">
+        // ── 1. ACTIVE BUNDLES (All Active) ─────────────────
+        const active = visible.filter(b => b.active);
+        if (active.length > 0) {
+          // Hierarchy within active: Customs > Favorites > Rest
+          active.sort((a, b) => {
+            if (a.isCustom !== b.isCustom) return a.isCustom ? -1 : 1;
+            if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+            return a.name.localeCompare(b.name);
+          });
+          html += `<div class="section active-section">
           <div class="section-header">
             ⚡ Active Bundles
             <span class="section-count">${active.length}</span>
           </div>
           ${viewMode === 'list'
-            ? `<div class="bundles-list">${active.map(renderBundleListItem).join('')}</div>`
-            : `<div class="bundles-grid">${active.map(renderBundleCard).join('')}</div>`
-          }
+              ? `<div class="bundles-list">${active.map(renderBundleListItem).join('')}</div>`
+              : `<div class="bundles-grid">${active.map(renderBundleCard).join('')}</div>`
+            }
         </div>`;
-      }
+        }
 
-      // ── 2. PERSONAL BUNDLES (Inactive Customs) ─────────
-      const inactiveCustoms = visible.filter(b => !b.active && b.isCustom);
-      if (inactiveCustoms.length > 0) {
-        html += `<div class="section-inline">
+        // ── 2. PERSONAL BUNDLES (Inactive Customs) ─────────
+        const inactiveCustoms = visible.filter(b => !b.active && b.isCustom);
+        if (inactiveCustoms.length > 0) {
+          html += `<div class="section-inline">
           <div class="section-header">
              🌟 Personal Bundles
             <span class="section-count">${inactiveCustoms.length}</span>
           </div>
           ${viewMode === 'list'
-            ? `<div class="bundles-list">${inactiveCustoms.map(renderBundleListItem).join('')}</div>`
-            : `<div class="bundles-grid">${inactiveCustoms.map(renderBundleCard).join('')}</div>`
-          }
+              ? `<div class="bundles-list">${inactiveCustoms.map(renderBundleListItem).join('')}</div>`
+              : `<div class="bundles-grid">${inactiveCustoms.map(renderBundleCard).join('')}</div>`
+            }
         </div>`;
-      }
+        }
 
-      // ── 3. FAVORITED BUNDLES (Inactive Library Favorites) ────────
-      const inactiveFavs = visible.filter(b => !b.active && !b.isCustom && b.favorite);
-      if (inactiveFavs.length > 0) {
-        html += `<div class="section-inline favorited-section">
+        // ── 3. FAVORITED BUNDLES (Inactive Library Favorites) ────────
+        const inactiveFavs = visible.filter(b => !b.active && !b.isCustom && b.favorite);
+        if (inactiveFavs.length > 0) {
+          html += `<div class="section-inline favorited-section">
           <div class="section-header">
             ⭐ Favorites
             <span class="section-count">${inactiveFavs.length}</span>
           </div>
           ${viewMode === 'list'
-            ? `<div class="bundles-list">${inactiveFavs.map(renderBundleListItem).join('')}</div>`
-            : `<div class="bundles-grid">${inactiveFavs.map(renderBundleCard).join('')}</div>`
-          }
+              ? `<div class="bundles-list">${inactiveFavs.map(renderBundleListItem).join('')}</div>`
+              : `<div class="bundles-grid">${inactiveFavs.map(renderBundleCard).join('')}</div>`
+            }
         </div>`;
-      }
-
-      // ── 4. CATEGORIES (Rest of Inactive Library) ──────────────
-      const rest = visible.filter(b => !b.active && !b.isCustom && !b.favorite);
-      if (rest.length > 0) {
-        const sections = {};
-        for (const b of rest) {
-          const sec = b.section || 'Other';
-          if (!sections[sec]) sections[sec] = [];
-          sections[sec].push(b);
         }
 
-        const sortedKeys = Object.keys(sections).sort((a, b) => a.localeCompare(b));
+        // ── 4. CATEGORIES (Rest of Inactive Library) ──────────────
+        const rest = visible.filter(b => !b.active && !b.isCustom && !b.favorite);
+        if (rest.length > 0) {
+          const sections = {};
+          for (const b of rest) {
+            const sec = b.section || 'Other';
+            if (!sections[sec]) sections[sec] = [];
+            sections[sec].push(b);
+          }
 
-        for (const sec of sortedKeys) {
-          const bundles = sections[sec];
-          html += `<div class="section">
+          const sortedKeys = Object.keys(sections).sort((a, b) => a.localeCompare(b));
+
+          for (const sec of sortedKeys) {
+            const bundles = sections[sec];
+            html += `<div class="section">
             <div class="section-header">
               ${escapeHtml(sec)}
               <span class="section-count">${bundles.length}</span>
             </div>
             ${viewMode === 'list'
-              ? `<div class="bundles-list">${bundles.map(renderBundleListItem).join('')}</div>`
-              : `<div class="bundles-grid">${bundles.map(renderBundleCard).join('')}</div>`
-            }
+                ? `<div class="bundles-list">${bundles.map(renderBundleListItem).join('')}</div>`
+                : `<div class="bundles-grid">${bundles.map(renderBundleCard).join('')}</div>`
+              }
           </div>`;
+          }
+        }
+
+        if (!html) {
+          html = '<p style="color:var(--text-muted);text-align:center;padding:48px;">No bundles match your search.</p>';
+        }
+
+        container.innerHTML = html;
+
+        // Attach listeners (once)
+        container.querySelectorAll('.toggle input').forEach(input => {
+          input.addEventListener('change', handleToggle);
+        });
+
+        container.querySelectorAll('.star-toggle').forEach(star => {
+          star.addEventListener('click', handleFavoriteToggle);
+        });
+
+        container.querySelectorAll('.skills-toggle, .list-expand-btn').forEach(btn => {
+          btn.addEventListener('click', handleExpand);
+        });
+      }
+
+      // ─── Event Handlers ─────────────────────────
+      async function handleFavoriteToggle(e) {
+        e.stopPropagation();
+        const el = e.currentTarget;
+        const bundleId = el.dataset.id;
+        try {
+          const res = await fetch(`/api/bundles/${bundleId}/toggle-favorite`, { method: 'POST' });
+          const data = await res.json();
+          if (data.success) {
+            showToast(data.favorite ? '⭐ Added to Favorites' : '☆ Removed from Favorites', 'success');
+            await refreshAll();
+          }
+        } catch (err) {
+          showToast('Failed to toggle favorite', 'error');
         }
       }
 
-      if (!html) {
-        html = '<p style="color:var(--text-muted);text-align:center;padding:48px;">No bundles match your search.</p>';
-      }
+      async function handleToggle(e) {
+        const input = e.target;
+        const label = input.closest('.toggle');
+        const bundleId = label.dataset.id;
+        const activate = input.checked;
 
-      container.innerHTML = html;
+        label.classList.add('loading');
 
-      // Attach listeners (once)
-      container.querySelectorAll('.toggle input').forEach(input => {
-        input.addEventListener('change', handleToggle);
-      });
-
-      container.querySelectorAll('.star-toggle').forEach(star => {
-        star.addEventListener('click', handleFavoriteToggle);
-      });
-      
-      container.querySelectorAll('.skills-toggle, .list-expand-btn').forEach(btn => {
-        btn.addEventListener('click', handleExpand);
-      });
-    }
-
-    // ─── Event Handlers ─────────────────────────
-    async function handleFavoriteToggle(e) {
-      e.stopPropagation();
-      const el = e.currentTarget;
-      const bundleId = el.dataset.id;
-      try {
-        const res = await fetch(`/api/bundles/${bundleId}/toggle-favorite`, { method: 'POST' });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.favorite ? '⭐ Added to Favorites' : '☆ Removed from Favorites', 'success');
+        try {
+          const result = await toggleBundle(bundleId, activate);
+          const count = result.results.filter(r => r.moved).length;
+          showToast(
+            `${activate ? '▶ Activated' : '⏸ Vaulted'} — ${count} skill${count !== 1 ? 's' : ''} ${activate ? 'activated' : 'vaulted'}`,
+            'success'
+          );
           await refreshAll();
+        } catch (err) {
+          input.checked = !activate;
+          showToast(`Failed: ${err.message}`, 'error');
+        } finally {
+          label.classList.remove('loading');
         }
-      } catch (err) {
-        showToast('Failed to toggle favorite', 'error');
-      }
-    }
-
-    async function handleToggle(e) {
-      const input = e.target;
-      const label = input.closest('.toggle');
-      const bundleId = label.dataset.id;
-      const activate = input.checked;
-
-      label.classList.add('loading');
-
-      try {
-        const result = await toggleBundle(bundleId, activate);
-        const count = result.results.filter(r => r.moved).length;
-        showToast(
-          `${activate ? '▶ Activated' : '⏸ Vaulted'} — ${count} skill${count !== 1 ? 's' : ''} ${activate ? 'activated' : 'vaulted'}`,
-          'success'
-        );
-        await refreshAll();
-      } catch (err) {
-        input.checked = !activate;
-        showToast(`Failed: ${err.message}`, 'error');
-      } finally {
-        label.classList.remove('loading');
-      }
-    }
-
-    function handleExpand(e) {
-      const btn = e.currentTarget;
-      const targetId = btn.dataset.target;
-      const list = document.getElementById(targetId);
-      if (!list) return;
-      const isOpen = list.classList.contains('show');
-      list.classList.toggle('show');
-      btn.classList.toggle('expanded');
-      const arrow = btn.querySelector('.arrow');
-      if (arrow) arrow.style.transform = isOpen ? '' : 'rotate(90deg)';
-      else btn.style.transform = isOpen ? '' : 'rotate(90deg)';
-    }
-
-    // ─── Skills Tab Render ───────────────────────
-    function renderSkillsTab(data, filter = '', statusFilter = 'all') {
-      const container = document.getElementById('skillsContainer');
-      const fl = filter.toLowerCase();
-
-      let filtered = data.skills;
-      if (fl) filtered = filtered.filter(s => s.name.toLowerCase().includes(fl)
-        || (s.meta?.description || '').toLowerCase().includes(fl)
-        || s.bundles.some(b => b.name.toLowerCase().includes(fl)));
-      if (statusFilter === 'active') filtered = filtered.filter(s => s.active);
-      if (statusFilter === 'vaulted') filtered = filtered.filter(s => !s.active);
-
-      if (!filtered.length) {
-        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:48px;">No skills match your filter.</p>';
-        return;
       }
 
-      // Grouping
-      const active = filtered.filter(s => s.active);
-      const vaulted = filtered.filter(s => !s.active);
+      function handleExpand(e) {
+        const btn = e.currentTarget;
+        const targetId = btn.dataset.target;
+        const list = document.getElementById(targetId);
+        if (!list) return;
+        const isOpen = list.classList.contains('show');
+        list.classList.toggle('show');
+        btn.classList.toggle('expanded');
+        const arrow = btn.querySelector('.arrow');
+        if (arrow) arrow.style.transform = isOpen ? '' : 'rotate(90deg)';
+        else btn.style.transform = isOpen ? '' : 'rotate(90deg)';
+      }
 
-      // Sort logic
-      const sortFn = (a, b) => {
-        if (a.active) {
-          const aBundleName = a.bundles.find(bb => bb.active)?.name || a.bundles[0]?.name || 'zzz';
-          const bBundleName = b.bundles.find(bb => bb.active)?.name || b.bundles[0]?.name || 'zzz';
-          if (aBundleName !== bBundleName) return aBundleName.localeCompare(bBundleName);
+      // ─── Skills Tab Render ───────────────────────
+      function renderSkillsTab(data, filter = '', statusFilter = 'all') {
+        const container = document.getElementById('skillsContainer');
+        const fl = filter.toLowerCase();
+
+        let filtered = data.skills;
+        if (fl) filtered = filtered.filter(s => s.name.toLowerCase().includes(fl)
+          || (s.meta?.description || '').toLowerCase().includes(fl)
+          || s.bundles.some(b => b.name.toLowerCase().includes(fl)));
+        if (statusFilter === 'active') filtered = filtered.filter(s => s.active);
+        if (statusFilter === 'vaulted') filtered = filtered.filter(s => !s.active);
+
+        if (!filtered.length) {
+          container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:48px;">No skills match your filter.</p>';
+          return;
         }
-        return a.name.localeCompare(b.name);
-      };
-      active.sort(sortFn);
-      vaulted.sort(sortFn);
 
-      const isAllExpanded = document.getElementById('toggleAllSkillsDesc')?.checked;
+        // Grouping
+        const active = filtered.filter(s => s.active);
+        const vaulted = filtered.filter(s => !s.active);
 
-      const renderSkill = (s) => {
-        const locked = s.activatedByBundle;
-        const meta = s.meta || {};
-        const riskLabel = meta.risk || 'unknown';
-        const srcLabel = getSourceLabel(meta.source);
-        const MAX_PILLS = 4;
-        const visibleBundles = s.bundles.slice(0, MAX_PILLS);
-        const overflow = s.bundles.length - MAX_PILLS;
-        
-        const bundlePills = [
-          ...visibleBundles.map(b =>
-            `<span class="bundle-pill ${b.active ? 'active-bundle' : ''}" title="${escapeHtml(cleanName(b.name))}">${b.emoji || '📦'} ${escapeHtml(cleanName(b.name).replace(/^The /, '').replace(/ Pack$/, '').replace(/"(.+?)"/, '$1'))}</span>`
-          ),
-          ...(overflow > 0 ? [`<span class="bundle-pill overflow-pill" title="${s.bundles.slice(MAX_PILLS).map(b => cleanName(b.name)).join(', ')}">+${overflow}</span>`] : [])
-        ].join('');
+        // Sort logic
+        const sortFn = (a, b) => {
+          if (a.active) {
+            const aBundleName = a.bundles.find(bb => bb.active)?.name || a.bundles[0]?.name || 'zzz';
+            const bBundleName = b.bundles.find(bb => bb.active)?.name || b.bundles[0]?.name || 'zzz';
+            if (aBundleName !== bBundleName) return aBundleName.localeCompare(bBundleName);
+          }
+          return a.name.localeCompare(b.name);
+        };
+        active.sort(sortFn);
+        vaulted.sort(sortFn);
 
-        return `
+        const isAllExpanded = document.getElementById('toggleAllSkillsDesc')?.checked;
+
+        const renderSkill = (s) => {
+          const locked = s.activatedByBundle;
+          const meta = s.meta || {};
+          const riskLabel = meta.risk || 'unknown';
+          const srcLabel = getSourceLabel(meta.source);
+          const MAX_PILLS = 4;
+          const visibleBundles = s.bundles.slice(0, MAX_PILLS);
+          const overflow = s.bundles.length - MAX_PILLS;
+
+          const bundlePills = [
+            ...visibleBundles.map(b =>
+              `<span class="bundle-pill ${b.active ? 'active-bundle' : ''}" title="${escapeHtml(cleanName(b.name))}">${b.emoji || '📦'} ${escapeHtml(cleanName(b.name).replace(/^The /, '').replace(/ Pack$/, '').replace(/"(.+?)"/, '$1'))}</span>`
+            ),
+            ...(overflow > 0 ? [`<span class="bundle-pill overflow-pill" title="${s.bundles.slice(MAX_PILLS).map(b => cleanName(b.name)).join(', ')}">+${overflow}</span>`] : [])
+          ].join('');
+
+          return `
           <div class="skill-row ${s.active ? 'active' : ''} ${locked ? 'bundle-locked' : ''} ${isAllExpanded ? 'expanded' : ''}">
             <div style="display:flex; align-items: center; gap: 12px;">
               <div class="list-toggle-wrap">
@@ -2479,241 +2515,241 @@
 
             ${bundlePills ? `<div class="skill-row-bundles">${bundlePills}</div>` : ''}
           </div>`;
-      };
+        };
 
-      let html = '';
-      if (active.length > 0) {
-        html += `<div class="section" style="margin-bottom:32px;">
+        let html = '';
+        if (active.length > 0) {
+          html += `<div class="section" style="margin-bottom:32px;">
           <div class="section-header" style="background:var(--bg-glass); padding:8px 0; border-bottom: 2px solid var(--accent-green);">
             🚀 Active Skills
             <span class="section-count" style="background:var(--accent-green-glow); border-color:var(--accent-green); color:var(--accent-green);">${active.length}</span>
           </div>
           <div class="skills-tab-list">${active.map(renderSkill).join('')}</div>
         </div>`;
-      }
-      if (vaulted.length > 0) {
-        html += `<div class="section">
+        }
+        if (vaulted.length > 0) {
+          html += `<div class="section">
           <div class="section-header" style="background:var(--bg-glass); padding:8px 0; border-bottom: 2px solid var(--text-muted);">
             📦 Vaulted Skills
             <span class="section-count">${vaulted.length}</span>
           </div>
           <div class="skills-tab-list">${vaulted.map(renderSkill).join('')}</div>
         </div>`;
+        }
+
+        container.innerHTML = html;
+
+        // Attach toggle listeners for individual skills
+        container.querySelectorAll('.toggle input:not([disabled])').forEach(input => {
+          input.addEventListener('change', handleSkillToggle);
+        });
       }
 
-      container.innerHTML = html;
-
-      // Attach toggle listeners for individual skills
-      container.querySelectorAll('.toggle input:not([disabled])').forEach(input => {
-        input.addEventListener('change', handleSkillToggle);
-      });
-    }
-
-    async function handleSkillToggle(e) {
-      const input = e.target;
-      const label = input.closest('.toggle');
-      const skillName = label.dataset.skill;
-      const activate = input.checked;
-      label.classList.add('loading');
-      try {
-        const result = await toggleSkill(skillName, activate);
-        showToast(`${activate ? '▶ Activated' : '⏸ Vaulted'} ${skillName}`, 'success');
-        updateStats({ activeBundles: bundlesData?.stats?.activeBundles ?? 0, activeSkills: result.activeSkills, vaultedSkills: result.vaultedSkills, totalBundles: bundlesData?.stats?.totalBundles ?? 0 });
-        await refreshSkills();
-      } catch (err) {
-        input.checked = !activate;
-        showToast(`Failed: ${err.message}`, 'error');
-      } finally {
-        label.classList.remove('loading');
-      }
-    }
-
-    async function refreshSkills() {
-      const data = await fetchSkills();
-      skillsData = data;
-      renderSkillsTab(data, document.getElementById('skillSearchInput').value, skillFilter);
-    }
-
-    async function refreshAll() {
-      const data = await fetchBundles();
-      bundlesData = data;
-      updateStats(data.stats);
-      renderBundles(data, document.getElementById('searchInput').value);
-      // Also refresh skills if that tab was already loaded
-      if (skillsData) await refreshSkills();
-    }
-
-    // ─── Modal Logic ─────────────────────────────
-    let allSkillsForModal = [];
-    let modalSelectedSkills = new Set();
-
-    async function openModal(bundle = null) {
-      document.getElementById('bundleModal').classList.add('show');
-      document.getElementById('modalTitle').textContent = bundle ? 'Edit Bundle' : 'Create Custom Bundle';
-      document.getElementById('modalSave').textContent = bundle ? 'Save Changes' : 'Create Bundle';
-
-      document.getElementById('modalBundleId').value = bundle ? bundle.id : '';
-      document.getElementById('modalName').value = bundle ? bundle.name : '';
-      document.getElementById('modalEmoji').value = bundle ? bundle.emoji : '🛠️';
-      document.getElementById('modalDesc').value = bundle ? bundle.description : '';
-      document.getElementById('modalRisk').value = bundle ? (bundle.pluginStatus || 'Safe') : 'Safe';
-      document.getElementById('modalSkillSearch').value = '';
-
-      modalSelectedSkills = new Set(bundle ? bundle.skills : []);
-
-      if (!skillsData) {
-        document.getElementById('loadingOverlay').classList.remove('hidden');
-        try { await refreshSkills(); } finally { document.getElementById('loadingOverlay').classList.add('hidden'); }
+      async function handleSkillToggle(e) {
+        const input = e.target;
+        const label = input.closest('.toggle');
+        const skillName = label.dataset.skill;
+        const activate = input.checked;
+        label.classList.add('loading');
+        try {
+          const result = await toggleSkill(skillName, activate);
+          showToast(`${activate ? '▶ Activated' : '⏸ Vaulted'} ${skillName}`, 'success');
+          updateStats({ activeBundles: bundlesData?.stats?.activeBundles ?? 0, activeSkills: result.activeSkills, vaultedSkills: result.vaultedSkills, totalBundles: bundlesData?.stats?.totalBundles ?? 0 });
+          await refreshSkills();
+        } catch (err) {
+          input.checked = !activate;
+          showToast(`Failed: ${err.message}`, 'error');
+        } finally {
+          label.classList.remove('loading');
+        }
       }
 
-      allSkillsForModal = skillsData.skills.map(s => s.name);
-      renderModalSkills('', true);
-    }
+      async function refreshSkills() {
+        const data = await fetchSkills();
+        skillsData = data;
+        renderSkillsTab(data, document.getElementById('skillSearchInput').value, skillFilter);
+      }
 
-    function closeModal() {
-      document.getElementById('bundleModal').classList.remove('show');
-    }
+      async function refreshAll() {
+        const data = await fetchBundles();
+        bundlesData = data;
+        updateStats(data.stats);
+        renderBundles(data, document.getElementById('searchInput').value);
+        // Also refresh skills if that tab was already loaded
+        if (skillsData) await refreshSkills();
+      }
 
-    function renderModalSkills(filter = '', forceFullRender = false) {
-      const list = document.getElementById('modalSkillsList');
-      const fl = filter.toLowerCase();
+      // ─── Modal Logic ─────────────────────────────
+      let allSkillsForModal = [];
+      let modalSelectedSkills = new Set();
 
-      // Sort: selected skills first, then alphabetically
-      const sortedSkills = [...allSkillsForModal].sort((a, b) => {
-        const aSel = modalSelectedSkills.has(a);
-        const bSel = modalSelectedSkills.has(b);
-        if (aSel !== bSel) return aSel ? -1 : 1;
-        return a.localeCompare(b);
-      });
+      async function openModal(bundle = null) {
+        document.getElementById('bundleModal').classList.add('show');
+        document.getElementById('modalTitle').textContent = bundle ? 'Edit Bundle' : 'Create Custom Bundle';
+        document.getElementById('modalSave').textContent = bundle ? 'Save Changes' : 'Create Bundle';
 
-      let html = '';
-      for (const skill of sortedSkills) {
-        // Simple optimization: don't render hidden rows if searching heavily
-        if (fl && !skill.toLowerCase().includes(fl)) continue;
-        const isChecked = modalSelectedSkills.has(skill);
-        html += `
+        document.getElementById('modalBundleId').value = bundle ? bundle.id : '';
+        document.getElementById('modalName').value = bundle ? bundle.name : '';
+        document.getElementById('modalEmoji').value = bundle ? bundle.emoji : '🛠️';
+        document.getElementById('modalDesc').value = bundle ? bundle.description : '';
+        document.getElementById('modalRisk').value = bundle ? (bundle.pluginStatus || 'Safe') : 'Safe';
+        document.getElementById('modalSkillSearch').value = '';
+
+        modalSelectedSkills = new Set(bundle ? bundle.skills : []);
+
+        if (!skillsData) {
+          document.getElementById('loadingOverlay').classList.remove('hidden');
+          try { await refreshSkills(); } finally { document.getElementById('loadingOverlay').classList.add('hidden'); }
+        }
+
+        allSkillsForModal = skillsData.skills.map(s => s.name);
+        renderModalSkills('', true);
+      }
+
+      function closeModal() {
+        document.getElementById('bundleModal').classList.remove('show');
+      }
+
+      function renderModalSkills(filter = '', forceFullRender = false) {
+        const list = document.getElementById('modalSkillsList');
+        const fl = filter.toLowerCase();
+
+        // Sort: selected skills first, then alphabetically
+        const sortedSkills = [...allSkillsForModal].sort((a, b) => {
+          const aSel = modalSelectedSkills.has(a);
+          const bSel = modalSelectedSkills.has(b);
+          if (aSel !== bSel) return aSel ? -1 : 1;
+          return a.localeCompare(b);
+        });
+
+        let html = '';
+        for (const skill of sortedSkills) {
+          // Simple optimization: don't render hidden rows if searching heavily
+          if (fl && !skill.toLowerCase().includes(fl)) continue;
+          const isChecked = modalSelectedSkills.has(skill);
+          html += `
           <label class="skills-picker-item ${isChecked ? 'selected' : ''}">
             <input type="checkbox" value="${escapeHtml(skill)}" class="modal-skill-cb" ${isChecked ? 'checked' : ''}>
             <span class="skills-picker-name">${escapeHtml(skill)}</span>
           </label>
         `;
-      }
-      list.innerHTML = html;
-      updateModalSkillCount();
+        }
+        list.innerHTML = html;
+        updateModalSkillCount();
 
-      list.querySelectorAll('input').forEach(cb => {
-        cb.addEventListener('change', (e) => {
-          if (e.target.checked) modalSelectedSkills.add(e.target.value);
-          else modalSelectedSkills.delete(e.target.value);
-          updateModalSkillCount();
+        list.querySelectorAll('input').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            if (e.target.checked) modalSelectedSkills.add(e.target.value);
+            else modalSelectedSkills.delete(e.target.value);
+            updateModalSkillCount();
+          });
         });
-      });
-    }
-
-    function updateModalSkillCount() {
-      document.getElementById('modalSkillCount').textContent = `(${modalSelectedSkills.size} selected)`;
-    }
-
-    document.getElementById('modalClose').addEventListener('click', closeModal);
-    document.getElementById('modalCancel').addEventListener('click', closeModal);
-
-    let debounceModalSearch;
-    document.getElementById('modalSkillSearch').addEventListener('input', e => {
-      clearTimeout(debounceModalSearch);
-      debounceModalSearch = setTimeout(() => renderModalSkills(e.target.value), 150);
-    });
-
-    document.getElementById('modalSave').addEventListener('click', async () => {
-      const id = document.getElementById('modalBundleId').value;
-      const name = document.getElementById('modalName').value.trim();
-      const emoji = document.getElementById('modalEmoji').value.trim();
-      const desc = document.getElementById('modalDesc').value.trim();
-      const risk = document.getElementById('modalRisk').value;
-      const skills = Array.from(modalSelectedSkills);
-
-      if (!name) { showToast('Bundle name is required', 'error'); return; }
-      if (!skills.length) { showToast('Select at least 1 skill', 'error'); return; }
-
-      document.getElementById('loadingOverlay').classList.remove('hidden');
-      try {
-        const payload = { name, emoji, description: desc, pluginStatus: risk, skills };
-        const url = id ? `/api/custom-bundles/${id}` : '/api/custom-bundles';
-        const method = id ? 'PUT' : 'POST';
-
-        const res = await fetch(url, {
-          method,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) {
-          const eMsg = await res.json().catch(() => ({ error: 'Save failed' }));
-          throw new Error(eMsg.error || 'Server error');
-        }
-
-        showToast(`Bundle ${id ? 'updated' : 'created'} successfully`, 'success');
-        closeModal();
-        await refreshAll();
-      } catch (err) {
-        showToast(`Error: ${err.message}`, 'error');
-      } finally {
-        document.getElementById('loadingOverlay').classList.add('hidden');
       }
-    });
-    // ─── Init ───────────────────────────────────
-    document.addEventListener('DOMContentLoaded', async () => {
-      // Setup Emoji Picker
-      const emojis = ['🚀', '🛠️', '💡', '🔍', '✨', '📝', '💻', '📱', '🎨', '⚙️', '🛡️', '⚡', '🔥', '🧠', '📊', '📈', '🎮', '🧩', '📦', '🔨', '🔧', '🧰', '🧱', '🌐', '🧪', '🔬', '🏗️', '🗄️', '🔐', '🔊'];
-      const picker = document.getElementById('emojiPicker');
-      const input = document.getElementById('modalEmoji');
-      picker.innerHTML = emojis.map(e => `<button class="emoji-btn">${e}</button>`).join('');
 
-      input.addEventListener('click', (e) => {
-        e.stopPropagation();
-        picker.classList.toggle('hidden');
+      function updateModalSkillCount() {
+        document.getElementById('modalSkillCount').textContent = `(${modalSelectedSkills.size} selected)`;
+      }
+
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      document.getElementById('modalCancel').addEventListener('click', closeModal);
+
+      let debounceModalSearch;
+      document.getElementById('modalSkillSearch').addEventListener('input', e => {
+        clearTimeout(debounceModalSearch);
+        debounceModalSearch = setTimeout(() => renderModalSkills(e.target.value), 150);
       });
-      picker.addEventListener('click', (e) => {
-        if (e.target.classList.contains('emoji-btn')) {
-          input.value = e.target.textContent;
-          picker.classList.add('hidden');
+
+      document.getElementById('modalSave').addEventListener('click', async () => {
+        const id = document.getElementById('modalBundleId').value;
+        const name = document.getElementById('modalName').value.trim();
+        const emoji = document.getElementById('modalEmoji').value.trim();
+        const desc = document.getElementById('modalDesc').value.trim();
+        const risk = document.getElementById('modalRisk').value;
+        const skills = Array.from(modalSelectedSkills);
+
+        if (!name) { showToast('Bundle name is required', 'error'); return; }
+        if (!skills.length) { showToast('Select at least 1 skill', 'error'); return; }
+
+        document.getElementById('loadingOverlay').classList.remove('hidden');
+        try {
+          const payload = { name, emoji, description: desc, pluginStatus: risk, skills };
+          const url = id ? `/api/custom-bundles/${id}` : '/api/custom-bundles';
+          const method = id ? 'PUT' : 'POST';
+
+          const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const eMsg = await res.json().catch(() => ({ error: 'Save failed' }));
+            throw new Error(eMsg.error || 'Server error');
+          }
+
+          showToast(`Bundle ${id ? 'updated' : 'created'} successfully`, 'success');
+          closeModal();
+          await refreshAll();
+        } catch (err) {
+          showToast(`Error: ${err.message}`, 'error');
+        } finally {
+          document.getElementById('loadingOverlay').classList.add('hidden');
         }
       });
-      document.addEventListener('click', (e) => {
-        if (!input.contains(e.target) && !picker.contains(e.target)) {
-          picker.classList.add('hidden');
-        }
-      });
+      // ─── Init ───────────────────────────────────
+      document.addEventListener('DOMContentLoaded', async () => {
+        // Setup Emoji Picker
+        const emojis = ['🚀', '🛠️', '💡', '🔍', '✨', '📝', '💻', '📱', '🎨', '⚙️', '🛡️', '⚡', '🔥', '🧠', '📊', '📈', '🎮', '🧩', '📦', '🔨', '🔧', '🧰', '🧱', '🌐', '🧪', '🔬', '🏗️', '🗄️', '🔐', '🔊'];
+        const picker = document.getElementById('emojiPicker');
+        const input = document.getElementById('modalEmoji');
+        picker.innerHTML = emojis.map(e => `<button class="emoji-btn">${e}</button>`).join('');
 
-      // Theme Handling
-      const themeSelect = document.getElementById('themeDropdown');
-      const themeModal = document.getElementById('themeModal');
-      const themeConfigBtn = document.getElementById('openThemeModal');
-      const savedTheme = localStorage.getItem('theme') || 'obsidian';
-      const themeList = ['obsidian', 'indigo', 'forest', 'slate', 'solarized', 'aqua', 'custom'];
+        input.addEventListener('click', (e) => {
+          e.stopPropagation();
+          picker.classList.toggle('hidden');
+        });
+        picker.addEventListener('click', (e) => {
+          if (e.target.classList.contains('emoji-btn')) {
+            input.value = e.target.textContent;
+            picker.classList.add('hidden');
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (!input.contains(e.target) && !picker.contains(e.target)) {
+            picker.classList.add('hidden');
+          }
+        });
 
-      const customCFG = {
-        bg: '#05070a', card: '#11151f', border: 'rgba(255,255,255,0.06)',
-        text: '#f8fafc', muted: '#94a3b8', accent: '#6366f1', glow: 'rgba(99,102,241,0.15)'
-      };
+        // Theme Handling
+        const themeSelect = document.getElementById('themeDropdown');
+        const themeModal = document.getElementById('themeModal');
+        const themeConfigBtn = document.getElementById('openThemeModal');
+        const savedTheme = localStorage.getItem('theme') || 'obsidian';
+        const themeList = ['obsidian', 'indigo', 'forest', 'slate', 'solarized', 'aqua', 'custom'];
 
-      const customStyleTag = document.createElement('style');
-      document.head.appendChild(customStyleTag);
-
-      function applyCustomTheme() {
-        if (localStorage.getItem('theme') !== 'custom') return;
-
-        const cfg = {
-          bg: document.getElementById('cfgBg').value,
-          card: document.getElementById('cfgCard').value,
-          border: document.getElementById('cfgBorder').value,
-          text: document.getElementById('cfgText').value,
-          muted: document.getElementById('cfgMuted').value,
-          accent: document.getElementById('cfgAccent').value,
-          glow: document.getElementById('cfgGlow').value
+        const customCFG = {
+          bg: '#05070a', card: '#11151f', border: 'rgba(255,255,255,0.06)',
+          text: '#f8fafc', muted: '#94a3b8', accent: '#6366f1', glow: 'rgba(99,102,241,0.15)'
         };
 
-        localStorage.setItem('customThemeCFG', JSON.stringify(cfg));
+        const customStyleTag = document.createElement('style');
+        document.head.appendChild(customStyleTag);
 
-        customStyleTag.innerHTML = `
+        function applyCustomTheme() {
+          if (localStorage.getItem('theme') !== 'custom') return;
+
+          const cfg = {
+            bg: document.getElementById('cfgBg').value,
+            card: document.getElementById('cfgCard').value,
+            border: document.getElementById('cfgBorder').value,
+            text: document.getElementById('cfgText').value,
+            muted: document.getElementById('cfgMuted').value,
+            accent: document.getElementById('cfgAccent').value,
+            glow: document.getElementById('cfgGlow').value
+          };
+
+          localStorage.setItem('customThemeCFG', JSON.stringify(cfg));
+
+          customStyleTag.innerHTML = `
           body.theme-custom {
             --bg-primary: ${cfg.bg};
             --bg-secondary: ${cfg.bg}aa;
@@ -2726,297 +2762,295 @@
             --accent-glow: ${cfg.glow};
           }
         `;
-      }
-
-      function setTheme(theme) {
-        themeList.forEach(t => document.body.classList.remove(`theme-${t}`));
-        if (theme !== 'obsidian') document.body.classList.add(`theme-${theme}`);
-        localStorage.setItem('theme', theme);
-        themeSelect.value = theme;
-
-        if (theme === 'custom') {
-          themeConfigBtn.style.display = 'block';
-          applyCustomTheme();
-        } else {
-          themeConfigBtn.style.display = 'none';
-          customStyleTag.innerHTML = '';
         }
-      }
 
-      // Load initial custom values
-      const storedCFG = localStorage.getItem('customThemeCFG');
-      if (storedCFG) {
-        try { Object.assign(customCFG, JSON.parse(storedCFG)); } catch (e) { }
-      }
-      document.getElementById('cfgBg').value = customCFG.bg;
-      document.getElementById('cfgCard').value = customCFG.card;
-      document.getElementById('cfgBorder').value = customCFG.border;
-      document.getElementById('cfgText').value = customCFG.text;
-      document.getElementById('cfgMuted').value = customCFG.muted;
-      document.getElementById('cfgAccent').value = customCFG.accent;
-      document.getElementById('cfgGlow').value = customCFG.glow;
+        function setTheme(theme) {
+          themeList.forEach(t => document.body.classList.remove(`theme-${t}`));
+          if (theme !== 'obsidian') document.body.classList.add(`theme-${theme}`);
+          localStorage.setItem('theme', theme);
+          themeSelect.value = theme;
 
-      setTheme(savedTheme);
-      themeSelect.addEventListener('change', (e) => setTheme(e.target.value));
-      themeConfigBtn.addEventListener('click', () => themeModal.classList.add('show'));
-      document.getElementById('themeModalClose').addEventListener('click', () => themeModal.classList.remove('show'));
-      document.getElementById('themeModalDone').addEventListener('click', () => themeModal.classList.remove('show'));
-
-      document.getElementById('themeModalRandom').addEventListener('click', () => {
-        const rc = () => '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
-        document.getElementById('cfgBg').value = rc();
-        document.getElementById('cfgCard').value = rc();
-        document.getElementById('cfgBorder').value = rc();
-        document.getElementById('cfgText').value = rc();
-        document.getElementById('cfgMuted').value = rc();
-        document.getElementById('cfgAccent').value = rc();
-        document.getElementById('cfgGlow').value = rc() + '33';
-        applyCustomTheme();
-      });
-
-      document.getElementById('themeModalReset').addEventListener('click', () => {
-        const obsidian = {
-          bg: '#05070a', card: '#11151f', border: 'rgba(255,255,255,0.06)',
-          text: '#f8fafc', muted: '#94a3b8', accent: '#6366f1', glow: 'rgba(99,102,241,0.15)'
-        };
-        document.getElementById('cfgBg').value = obsidian.bg;
-        document.getElementById('cfgCard').value = obsidian.card;
-        document.getElementById('cfgBorder').value = obsidian.border; // Wait, border value is rgba...
-        // Note: <input type="color"> only accepts #hex. 
-        // I should stick to hex for defaults in the forge for better compatibility.
-        document.getElementById('cfgBorder').value = '#1a1f2b'; // approximated
-        document.getElementById('cfgText').value = obsidian.text;
-        document.getElementById('cfgMuted').value = obsidian.muted;
-        document.getElementById('cfgAccent').value = obsidian.accent;
-        document.getElementById('cfgGlow').value = '#6366f133';
-        applyCustomTheme();
-      });
-
-      ['cfgBg', 'cfgCard', 'cfgBorder', 'cfgText', 'cfgMuted', 'cfgAccent', 'cfgGlow'].forEach(id => {
-        document.getElementById(id).addEventListener('input', applyCustomTheme);
-      });
-
-      // --- Settings Functionality ---
-      const settingsModal = document.getElementById('settingsModal');
-      document.getElementById('openSettingsModal').addEventListener('click', () => {
-        settingsModal.classList.add('show');
-      });
-
-      document.getElementById('settingsModalClose').addEventListener('click', () => settingsModal.classList.remove('show'));
-
-      document.getElementById('updateLibraryBtn').addEventListener('click', async () => {
-        const confirmUpdate = await showConfirm('⚠️ CLI Update Confirmation', 'This will temporarily unvault ALL skills to allow the library to update correctly, then restore your current bundle configuration. Proceed?');
-        if (!confirmUpdate) return;
-
-        const btn = document.getElementById('updateLibraryBtn');
-        const overlay = document.getElementById('settingsUpdatingOverlay');
-        const statusEl = document.getElementById('settingsUpdateStatus');
-        const originalText = btn.textContent;
-
-        btn.disabled = true;
-        overlay.style.display = 'flex';
-        statusEl.textContent = 'Snapshotting & unvaulting...';
-
-        try {
-          const bundlesRes = await fetch('/api/bundles');
-          const bundlesData = await bundlesRes.json();
-          const activeBundleIds = bundlesData.bundles.filter(b => b.active).map(b => b.id);
-          
-          await fetch('/api/bundles/activate-all', { method: 'POST' });
-
-          statusEl.textContent = 'Running CLI update...';
-          const res = await fetch('/api/update-library', { method: 'POST' });
-          const data = await res.json();
-          if (!data.success) throw new Error(data.error);
-
-          statusEl.textContent = 'Restoring your bundles...';
-          await fetch('/api/bundles/deactivate-all', { method: 'POST' });
-          for (const id of activeBundleIds) {
-             await fetch(`/api/bundles/${id}/activate`, { method: 'POST' });
+          if (theme === 'custom') {
+            themeConfigBtn.style.display = 'block';
+            applyCustomTheme();
+          } else {
+            themeConfigBtn.style.display = 'none';
+            customStyleTag.innerHTML = '';
           }
-
-          showToast('Library updated and status restored!', 'success');
-          await refreshAll();
-        } catch (e) {
-          showToast(`Update failed: ${e.message}`, 'error');
-        } finally {
-          btn.disabled = false;
-          overlay.style.display = 'none';
-          btn.textContent = originalText;
         }
-      });
 
-      document.getElementById('stopServerBtn').addEventListener('click', async () => {
-        if (!await showConfirm('Stop Server?', 'The dashboard will go offline until you manually restart the backend process. Terminate now?')) return;
-        
-        const offlineScreen = (title) => {
-          document.body.innerHTML = `
+        // Load initial custom values
+        const storedCFG = localStorage.getItem('customThemeCFG');
+        if (storedCFG) {
+          try { Object.assign(customCFG, JSON.parse(storedCFG)); } catch (e) { }
+        }
+        document.getElementById('cfgBg').value = customCFG.bg;
+        document.getElementById('cfgCard').value = customCFG.card;
+        document.getElementById('cfgBorder').value = customCFG.border;
+        document.getElementById('cfgText').value = customCFG.text;
+        document.getElementById('cfgMuted').value = customCFG.muted;
+        document.getElementById('cfgAccent').value = customCFG.accent;
+        document.getElementById('cfgGlow').value = customCFG.glow;
+
+        setTheme(savedTheme);
+        themeSelect.addEventListener('change', (e) => setTheme(e.target.value));
+        themeConfigBtn.addEventListener('click', () => themeModal.classList.add('show'));
+        document.getElementById('themeModalClose').addEventListener('click', () => themeModal.classList.remove('show'));
+        document.getElementById('themeModalDone').addEventListener('click', () => themeModal.classList.remove('show'));
+
+        document.getElementById('themeModalRandom').addEventListener('click', () => {
+          const rc = () => '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+          document.getElementById('cfgBg').value = rc();
+          document.getElementById('cfgCard').value = rc();
+          document.getElementById('cfgBorder').value = rc();
+          document.getElementById('cfgText').value = rc();
+          document.getElementById('cfgMuted').value = rc();
+          document.getElementById('cfgAccent').value = rc();
+          document.getElementById('cfgGlow').value = rc() + '33';
+          applyCustomTheme();
+        });
+
+        document.getElementById('themeModalReset').addEventListener('click', () => {
+          const obsidian = {
+            bg: '#05070a', card: '#11151f', border: 'rgba(255,255,255,0.06)',
+            text: '#f8fafc', muted: '#94a3b8', accent: '#6366f1', glow: 'rgba(99,102,241,0.15)'
+          };
+          document.getElementById('cfgBg').value = obsidian.bg;
+          document.getElementById('cfgCard').value = obsidian.card;
+          document.getElementById('cfgBorder').value = obsidian.border; // Wait, border value is rgba...
+          // Note: <input type="color"> only accepts #hex. 
+          // I should stick to hex for defaults in the forge for better compatibility.
+          document.getElementById('cfgBorder').value = '#1a1f2b'; // approximated
+          document.getElementById('cfgText').value = obsidian.text;
+          document.getElementById('cfgMuted').value = obsidian.muted;
+          document.getElementById('cfgAccent').value = obsidian.accent;
+          document.getElementById('cfgGlow').value = '#6366f133';
+          applyCustomTheme();
+        });
+
+        ['cfgBg', 'cfgCard', 'cfgBorder', 'cfgText', 'cfgMuted', 'cfgAccent', 'cfgGlow'].forEach(id => {
+          document.getElementById(id).addEventListener('input', applyCustomTheme);
+        });
+
+        // --- Settings Functionality ---
+        const settingsModal = document.getElementById('settingsModal');
+        document.getElementById('openSettingsModal').addEventListener('click', () => {
+          settingsModal.classList.add('show');
+        });
+
+        document.getElementById('settingsModalClose').addEventListener('click', () => settingsModal.classList.remove('show'));
+
+        document.getElementById('updateLibraryBtn').addEventListener('click', async () => {
+          const confirmUpdate = await showConfirm('⚠️ CLI Update Confirmation', 'This will temporarily unvault ALL skills to allow the library to update correctly, then restore your current bundle configuration. Proceed?');
+          if (!confirmUpdate) return;
+
+          const btn = document.getElementById('updateLibraryBtn');
+          const overlay = document.getElementById('settingsUpdatingOverlay');
+          const statusEl = document.getElementById('settingsUpdateStatus');
+          const originalText = btn.textContent;
+
+          btn.disabled = true;
+          overlay.style.display = 'flex';
+          statusEl.textContent = 'Snapshotting & unvaulting...';
+
+          try {
+            const bundlesRes = await fetch('/api/bundles');
+            const bundlesData = await bundlesRes.json();
+            const activeBundleIds = bundlesData.bundles.filter(b => b.active).map(b => b.id);
+
+            await fetch('/api/bundles/activate-all', { method: 'POST' });
+
+            statusEl.textContent = 'Running CLI update...';
+            const res = await fetch('/api/update-library', { method: 'POST' });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error);
+
+            statusEl.textContent = 'Restoring your bundles...';
+            await fetch('/api/bundles/deactivate-all', { method: 'POST' });
+            for (const id of activeBundleIds) {
+              await fetch(`/api/bundles/${id}/activate`, { method: 'POST' });
+            }
+
+            showToast('Library updated and status restored!', 'success');
+            await refreshAll();
+          } catch (e) {
+            showToast(`Update failed: ${e.message}`, 'error');
+          } finally {
+            btn.disabled = false;
+            overlay.style.display = 'none';
+            btn.textContent = originalText;
+          }
+        });
+
+        document.getElementById('stopServerBtn').addEventListener('click', async () => {
+          if (!await showConfirm('Stop Server?', 'The dashboard will go offline until you manually restart the backend process. Terminate now?')) return;
+
+          const offlineScreen = (title) => {
+            document.body.innerHTML = `
             <style>
               body { margin:0; background:#05070a; font-family:Inter,sans-serif; }
             </style>
             <div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05070a;color:white;text-align:center;padding:20px;gap:20px;">
               <img src="/app-icon.png" style="width:80px;height:80px;border-radius:20px;border:2px solid rgba(99,102,241,0.4);" alt="">
-              <h1 style="font-size:40px;margin:0;font-weight:800;">${title}</h1>
-              <p id="reconnectStatus" style="color:#f59e0b;font-size:14px;margin:0;">Launch the backend terminal to continue.</p>
-              <button id="restartBtn" style="background:#6366f1;border:none;color:white;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">🔄 Restart & Reload</button>
+              <h1 style="font-size:40px;margin:0;font-weight:800;">${title}</h1>              
             </div>`;
 
-          setTimeout(() => {
-            const status = document.getElementById('reconnectStatus');
-            const restartBtn = document.getElementById('restartBtn');
-            if (restartBtn) {
-              restartBtn.addEventListener('click', async () => {
-                // The ONE SINGLE THING: Launch CLI
-                if (window.__TAURI__) {
-                  try {
-                    const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
-                    if (invoke) {
-                      await invoke('start_server');
-                      status.textContent = '🚀 Terminal launched! Reloading page...';
-                      setTimeout(() => window.location.reload(), 2000);
+            setTimeout(() => {
+              const status = document.getElementById('reconnectStatus');
+              const restartBtn = document.getElementById('restartBtn');
+              if (restartBtn) {
+                restartBtn.addEventListener('click', async () => {
+                  // The ONE SINGLE THING: Launch CLI
+                  if (window.__TAURI__) {
+                    try {
+                      const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
+                      if (invoke) {
+                        await invoke('start_server');
+                        status.textContent = '🚀 Terminal launched! Reloading page...';
+                        setTimeout(() => window.location.reload(), 2000);
+                      }
+                    } catch (err) {
+                      status.textContent = '⚠️ Failed to launch terminal.';
                     }
-                  } catch (err) {
-                    status.textContent = '⚠️ Failed to launch terminal.';
+                  } else {
+                    status.textContent = '⚠️ Not in Tauri. Run node server.js manually!';
                   }
-                } else {
-                  status.textContent = '⚠️ Not in Tauri. Run node server.js manually!';
-                }
-              });
-            }
-          }, 10);
-        };
+                });
+              }
+            }, 10);
+          };
 
+          try {
+            // Stop server then show offline screen
+            const res = await fetch('/api/stop-server', { method: 'POST' });
+            offlineScreen(res.ok ? '🛑 Server Stopped' : '🏛️ Offline');
+          } catch (err) {
+            offlineScreen('🏛️ Dashboard Offline');
+          }
+        });
+
+
+
+        // Initial Data
         try {
-          // Stop server then show offline screen
-          const res = await fetch('/api/stop-server', { method: 'POST' });
-          offlineScreen(res.ok ? '🛑 Server Stopped' : '🏛️ Offline');
+          await refreshAll();
+          // Restore last active tab
+          const lastTab = localStorage.getItem('activeTab') || 'bundles';
+          switchTab(lastTab);
         } catch (err) {
-          offlineScreen('🏛️ Dashboard Offline');
-        }
-      });
-
-
-
-      // Initial Data
-      try {
-        await refreshAll();
-        // Restore last active tab
-        const lastTab = localStorage.getItem('activeTab') || 'bundles';
-        switchTab(lastTab);
-      } catch (err) {
-        showToast(`Error loading: ${err.message}`, 'error');
-      } finally {
-        document.getElementById('loadingOverlay').classList.add('hidden');
-      }
-
-      // Tab switching listeners
-      document.getElementById('tabBundles').addEventListener('click', () => switchTab('bundles'));
-      document.getElementById('tabSkills').addEventListener('click', () => switchTab('skills'));
-
-      // Create Custom Bundle
-      document.getElementById('createBundleBtn').addEventListener('click', () => openModal());
-
-      // Bundle Edit/Delete delegation
-      document.getElementById('bundlesContainer').addEventListener('click', async (e) => {
-        const editBtn = e.target.closest('.edit-bundle');
-        const deleteBtn = e.target.closest('.delete-bundle');
-
-        if (editBtn) {
-          const id = editBtn.dataset.id;
-          const bundle = bundlesData.bundles.find(b => b.id === id);
-          if (bundle) openModal(bundle);
+          showToast(`Error loading: ${err.message}`, 'error');
+        } finally {
+          document.getElementById('loadingOverlay').classList.add('hidden');
         }
 
-        if (deleteBtn) {
-          const id = deleteBtn.dataset.id;
-          const bundle = bundlesData.bundles.find(b => b.id === id);
-          if (!bundle || !await showConfirm('Delete Bundle?', `Remove custom bundle "${bundle.name}"? This cannot be undone.`)) return;
+        // Tab switching listeners
+        document.getElementById('tabBundles').addEventListener('click', () => switchTab('bundles'));
+        document.getElementById('tabSkills').addEventListener('click', () => switchTab('skills'));
 
+        // Create Custom Bundle
+        document.getElementById('createBundleBtn').addEventListener('click', () => openModal());
+
+        // Bundle Edit/Delete delegation
+        document.getElementById('bundlesContainer').addEventListener('click', async (e) => {
+          const editBtn = e.target.closest('.edit-bundle');
+          const deleteBtn = e.target.closest('.delete-bundle');
+
+          if (editBtn) {
+            const id = editBtn.dataset.id;
+            const bundle = bundlesData.bundles.find(b => b.id === id);
+            if (bundle) openModal(bundle);
+          }
+
+          if (deleteBtn) {
+            const id = deleteBtn.dataset.id;
+            const bundle = bundlesData.bundles.find(b => b.id === id);
+            if (!bundle || !await showConfirm('Delete Bundle?', `Remove custom bundle "${bundle.name}"? This cannot be undone.`)) return;
+
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            try {
+              const res = await fetch(`/api/custom-bundles/${id}`, { method: 'DELETE' });
+              if (!res.ok) throw new Error('Delete failed');
+              showToast('Bundle deleted', 'success');
+              await refreshAll();
+            } catch (err) {
+              showToast(`Error: ${err.message}`, 'error');
+            } finally {
+              document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+          }
+        });
+
+        // Bundle search
+        let st;
+        document.getElementById('searchInput').addEventListener('input', e => {
+          clearTimeout(st);
+          st = setTimeout(() => renderBundles(bundlesData, e.target.value), 200);
+        });
+
+        // Skill search
+        let sst;
+        document.getElementById('skillSearchInput').addEventListener('input', e => {
+          clearTimeout(sst);
+          sst = setTimeout(() => renderSkillsTab(skillsData, e.target.value, skillFilter), 200);
+        });
+
+        // Skill filter chips
+        ['filterAll', 'filterActive', 'filterVaulted'].forEach(id => {
+          document.getElementById(id).addEventListener('click', () => {
+            skillFilter = { filterAll: 'all', filterActive: 'active', filterVaulted: 'vaulted' }[id];
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active', 'active-filter'));
+            const el = document.getElementById(id);
+            el.classList.add(skillFilter === 'active' ? 'active-filter' : 'active');
+            if (skillsData) renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter);
+          });
+        });
+
+        // View toggle
+        document.getElementById('viewCards').addEventListener('click', () => {
+          viewMode = 'cards';
+          document.getElementById('viewCards').classList.add('active');
+          document.getElementById('viewList').classList.remove('active');
+          renderBundles(bundlesData, document.getElementById('searchInput').value);
+        });
+
+        document.getElementById('viewList').addEventListener('click', () => {
+          viewMode = 'list';
+          document.getElementById('viewList').classList.add('active');
+          document.getElementById('viewCards').classList.remove('active');
+          renderBundles(bundlesData, document.getElementById('searchInput').value);
+        });
+
+        // Activate All
+        document.getElementById('activateAll').addEventListener('click', async () => {
+          if (!await showConfirm('Activate All?', 'Restore ALL skills from vault? This will make all 1300+ skills active.')) return;
           document.getElementById('loadingOverlay').classList.remove('hidden');
           try {
-            const res = await fetch(`/api/custom-bundles/${id}`, { method: 'DELETE' });
-            if (!res.ok) throw new Error('Delete failed');
-            showToast('Bundle deleted', 'success');
+            const r = await fetch('/api/bundles/activate-all', { method: 'POST' }).then(r => r.json());
+            showToast(`All activated — ${r.activeSkills} skills active`, 'success');
             await refreshAll();
           } catch (err) {
             showToast(`Error: ${err.message}`, 'error');
           } finally {
             document.getElementById('loadingOverlay').classList.add('hidden');
           }
-        }
-      });
+        });
 
-      // Bundle search
-      let st;
-      document.getElementById('searchInput').addEventListener('input', e => {
-        clearTimeout(st);
-        st = setTimeout(() => renderBundles(bundlesData, e.target.value), 200);
-      });
-
-      // Skill search
-      let sst;
-      document.getElementById('skillSearchInput').addEventListener('input', e => {
-        clearTimeout(sst);
-        sst = setTimeout(() => renderSkillsTab(skillsData, e.target.value, skillFilter), 200);
-      });
-
-      // Skill filter chips
-      ['filterAll', 'filterActive', 'filterVaulted'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => {
-          skillFilter = { filterAll: 'all', filterActive: 'active', filterVaulted: 'vaulted' }[id];
-          document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active', 'active-filter'));
-          const el = document.getElementById(id);
-          el.classList.add(skillFilter === 'active' ? 'active-filter' : 'active');
-          if (skillsData) renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter);
+        // Vault All
+        document.getElementById('deactivateAll').addEventListener('click', async () => {
+          if (!await showConfirm('Vault All?', 'Move ALL skills to the vault? Protected system items will remain untouched.')) return;
+          document.getElementById('loadingOverlay').classList.remove('hidden');
+          try {
+            const r = await fetch('/api/bundles/deactivate-all', { method: 'POST' }).then(r => r.json());
+            showToast(`All vaulted — ${r.vaultedSkills} skills stored`, 'success');
+            await refreshAll();
+          } catch (err) {
+            showToast(`Error: ${err.message}`, 'error');
+          } finally {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+          }
         });
       });
-
-      // View toggle
-      document.getElementById('viewCards').addEventListener('click', () => {
-        viewMode = 'cards';
-        document.getElementById('viewCards').classList.add('active');
-        document.getElementById('viewList').classList.remove('active');
-        renderBundles(bundlesData, document.getElementById('searchInput').value);
-      });
-
-      document.getElementById('viewList').addEventListener('click', () => {
-        viewMode = 'list';
-        document.getElementById('viewList').classList.add('active');
-        document.getElementById('viewCards').classList.remove('active');
-        renderBundles(bundlesData, document.getElementById('searchInput').value);
-      });
-
-      // Activate All
-      document.getElementById('activateAll').addEventListener('click', async () => {
-        if (!await showConfirm('Activate All?', 'Restore ALL skills from vault? This will make all 1300+ skills active.')) return;
-        document.getElementById('loadingOverlay').classList.remove('hidden');
-        try {
-          const r = await fetch('/api/bundles/activate-all', { method: 'POST' }).then(r => r.json());
-          showToast(`All activated — ${r.activeSkills} skills active`, 'success');
-          await refreshAll();
-        } catch (err) {
-          showToast(`Error: ${err.message}`, 'error');
-        } finally {
-          document.getElementById('loadingOverlay').classList.add('hidden');
-        }
-      });
-
-      // Vault All
-      document.getElementById('deactivateAll').addEventListener('click', async () => {
-        if (!await showConfirm('Vault All?', 'Move ALL skills to the vault? Protected system items will remain untouched.')) return;
-        document.getElementById('loadingOverlay').classList.remove('hidden');
-        try {
-          const r = await fetch('/api/bundles/deactivate-all', { method: 'POST' }).then(r => r.json());
-          showToast(`All vaulted — ${r.vaultedSkills} skills stored`, 'success');
-          await refreshAll();
-        } catch (err) {
-          showToast(`Error: ${err.message}`, 'error');
-        } finally {
-          document.getElementById('loadingOverlay').classList.add('hidden');
-        }
-      });
-    });
-  </script>
+    </script>
 </body>
 
 </html>
