@@ -2927,14 +2927,23 @@
               });
             }
 
-            // Just Reconnect — polls for an already-running server
+            // Just Reconnect — polls for an already-running server, but also triggers CLI launch if in Tauri
             const reconnectBtn = document.getElementById('reconnectBtn');
             if (reconnectBtn) {
-              reconnectBtn.addEventListener('click', () => {
+              reconnectBtn.addEventListener('click', async () => {
                 reconnectBtn.disabled = true;
-                restartBtn.disabled = true;
-                status.textContent = 'Polling server...';
+                if (restartBtn) restartBtn.disabled = true;
+                status.textContent = '📡 Checking / Re-launching...';
                 startSpin();
+
+                // TAURI: Try to start from host CLI
+                if (window.__TAURI__) {
+                  try {
+                    const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
+                    if (invoke) await invoke('start_server');
+                  } catch (err) { console.error('Tauri launch failure:', err); }
+                }
+
                 pollUntilOnline();
               });
             }

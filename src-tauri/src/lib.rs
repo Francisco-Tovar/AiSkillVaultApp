@@ -2,19 +2,14 @@ use std::process::Command;
 
 #[tauri::command]
 fn start_server() -> Result<(), String> {
-    println!("Starting server via Tauri command...");
+    println!("Starting server via Tauri command: node server.js");
     
-    #[cfg(target_os = "windows")]
-    let cmd = "npm.cmd";
-    #[cfg(not(target_os = "windows"))]
-    let cmd = "npm";
-
-    // Start the process in the parent directory (d:\REPOSITORIO\AiSkillVaultApp)
-    Command::new(cmd)
-        .arg("start")
+    // Start the process in a new visible command window (Windows)
+    Command::new("cmd")
+        .args(&["/C", "start", "node", "server.js"])
         .current_dir("..")
         .spawn()
-        .map_err(|e| format!("Failed to spawn npm start: {}", e))?;
+        .map_err(|e| format!("Failed to spawn terminal for node server.js: {}", e))?;
     
     Ok(())
 }
