@@ -666,10 +666,17 @@ app.post('/api/bundles/deactivate-all', (req, res) => {
   }
 });
 
-// Kill the server
+// Restart the server — spawn a new detached process THEN exit
 app.post('/api/stop-server', (req, res) => {
-  res.json({ success: true, message: 'Server stopping in 500ms...' });
+  res.json({ success: true, message: 'Server restarting...' });
   setTimeout(() => {
+    const { spawn } = require('child_process');
+    const child = spawn(process.execPath, [__filename], {
+      detached: true,
+      stdio: 'ignore',
+      cwd: __dirname
+    });
+    child.unref(); // let the parent exit without waiting for child
     process.exit(0);
   }, 500);
 });
