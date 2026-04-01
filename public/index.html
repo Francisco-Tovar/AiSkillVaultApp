@@ -1980,12 +1980,10 @@
         <div style="padding-top:20px; border-top: 1px solid var(--border-primary); display: flex; flex-direction: column; gap: 8px;">
           <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary);">LIBRARY MANAGEMENT</label>
           <button class="btn" style="width:100%; justify-content:center; padding:12px;" id="updateLibraryBtn">⚡ Update Skill Library (CLI)</button>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-deactivate" style="flex:1; justify-content:center; padding:12px;" id="stopServerBtn">🛑 Stop Server</button>
-            <button class="btn" style="flex:1; justify-content:center; padding:12px; border-color: rgba(99,102,241,0.4); color: var(--accent-primary);" id="restartServerBtn">🔄 Restart &amp; Reload</button>
-          </div>
-          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Stop terminates the backend. Restart spawns a fresh process and reloads the dashboard.</p>
+          <button class="btn btn-deactivate" style="width:100%; justify-content:center; padding:12px;" id="stopServerBtn">🛑 Stop Server</button>
+          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Terminates the backend process. Use the Restart button on the offline screen to bring it back.</p>
         </div>
+
       </div>
     </div>
   <!-- Confirm Modal -->
@@ -2811,13 +2809,11 @@
         if (!confirmUpdate) return;
 
         const btn = document.getElementById('updateLibraryBtn');
-        const stopBtn = document.getElementById('stopServerBtn');
         const overlay = document.getElementById('settingsUpdatingOverlay');
         const statusEl = document.getElementById('settingsUpdateStatus');
         const originalText = btn.textContent;
 
         btn.disabled = true;
-        stopBtn.disabled = true;
         overlay.style.display = 'flex';
         statusEl.textContent = 'Snapshotting & unvaulting...';
 
@@ -2863,35 +2859,60 @@
             <div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05070a;color:white;text-align:center;padding:20px;gap:20px;">
               <img src="/app-icon.png" id="reconnectIcon" style="width:80px;height:80px;border-radius:20px;border:2px solid rgba(99,102,241,0.4);" alt="">
               <h1 style="font-size:40px;margin:0;font-weight:800;">${title}</h1>
-              <p id="reconnectStatus" style="color:#f59e0b;font-size:14px;margin:0;">Restart the server, then click below.</p>
-              <button id="reconnectBtn" style="background:#6366f1;border:none;color:white;padding:14px 32px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">🔄 Reconnect & Reload</button>
+              <p id="reconnectStatus" style="color:#f59e0b;font-size:14px;margin:0;">Server is offline.</p>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+                <button id="restartBtn" style="background:#6366f1;border:none;color:white;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">🔄 Restart &amp; Reload</button>
+                <button id="reconnectBtn" style="background:transparent;border:2px solid rgba(99,102,241,0.4);color:#a5b4fc;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">📡 Just Reconnect</button>
+              </div>
             </div>`;
 
-          // Select button from the fresh DOM
+
+          // Wire up the fresh DOM buttons
           setTimeout(() => {
-            const btn = document.getElementById('reconnectBtn');
             const status = document.getElementById('reconnectStatus');
             const icon = document.getElementById('reconnectIcon');
+            const startSpin = () => { if (icon) icon.style.animation = 'spinPulse 1.2s ease-in-out infinite'; };
 
-            if (btn) {
-              btn.addEventListener('click', async () => {
-                btn.disabled = true;
-                btn.textContent = '📡 Checking...';
+            const pollUntilOnline = () => {
+              const check = async () => {
+                try {
+                  const r = await fetch('/api/health');
+                  if (r.ok) {
+                    status.textContent = '✅ Online! Reloading...';
+                    setTimeout(() => window.location.reload(), 600);
+                    return;
+                  }
+                } catch (e) {}
+                setTimeout(check, 1500);
+              };
+              check();
+            };
+
+            // Restart & Reload — calls /api/restart-server, then polls
+            const restartBtn = document.getElementById('restartBtn');
+            if (restartBtn) {
+              restartBtn.addEventListener('click', async () => {
+                restartBtn.disabled = true;
+                document.getElementById('reconnectBtn').disabled = true;
+                status.textContent = '🚀 Starting server...';
+                startSpin();
+                try {
+                  await fetch('/api/restart-server', { method: 'POST' });
+                } catch (e) { /* process exited — expected */ }
+                await new Promise(r => setTimeout(r, 1500));
+                pollUntilOnline();
+              });
+            }
+
+            // Just Reconnect — polls for an already-running server
+            const reconnectBtn = document.getElementById('reconnectBtn');
+            if (reconnectBtn) {
+              reconnectBtn.addEventListener('click', () => {
+                reconnectBtn.disabled = true;
+                restartBtn.disabled = true;
                 status.textContent = 'Polling server...';
-                if (icon) icon.style.animation = 'spinPulse 1.2s ease-in-out infinite';
-
-                const check = async () => {
-                  try {
-                    const r = await fetch('/api/health');
-                    if (r.ok) {
-                      status.textContent = '✅ Online! Reloading...';
-                      setTimeout(() => window.location.reload(), 600);
-                      return;
-                    }
-                  } catch (e) {}
-                  setTimeout(check, 2000);
-                };
-                check();
+                startSpin();
+                pollUntilOnline();
               });
             }
           }, 10);
@@ -2905,23 +2926,6 @@
         }
       });
 
-      document.getElementById('restartServerBtn').addEventListener('click', async () => {
-        if (!await showConfirm('Restart Server?', 'The server will restart automatically and the dashboard will reload. Continue?')) return;
-        settingsModal.classList.remove('show');
-        showToast('Restarting server...', 'success');
-        try {
-          await fetch('/api/restart-server', { method: 'POST' });
-        } catch (e) { /* process exited — expected */ }
-        // Poll until the new process is ready
-        const poll = async () => {
-          try {
-            const r = await fetch('/api/health');
-            if (r.ok) { window.location.reload(); return; }
-          } catch (e) {}
-          setTimeout(poll, 1000);
-        };
-        setTimeout(poll, 1500);
-      });
 
       // Initial Data
       try {
