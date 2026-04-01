@@ -1,0 +1,7 @@
+{
+  "identifier": "allow-start_server",
+  "description": "Allows the start_server command to be invoked from the frontend",
+  "commands": [
+    "start_server"
+  ]
+}
