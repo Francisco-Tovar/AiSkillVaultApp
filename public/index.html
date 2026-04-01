@@ -2871,13 +2871,28 @@
             const icon = document.getElementById('reconnectIcon');
 
             if (btn) {
-              btn.addEventListener('click', () => {
+              btn.addEventListener('click', async () => {
                 btn.disabled = true;
                 btn.textContent = '📡 Checking...';
                 status.textContent = 'Polling server...';
                 if (icon) icon.style.animation = 'spinPulse 1.2s ease-in-out infinite';
 
+                // SELF-HEALING: Start server FIRST via Tauri if available
+                if (window.__TAURI__) {
+                  status.textContent = '🚀 Starting server...';
+                  try {
+                    const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
+                    if (invoke) {
+                      await invoke('start_server');
+                      await new Promise(r => setTimeout(r, 2000)); // Initialization delay
+                    }
+                  } catch (e) {
+                    console.warn('Tauri restart failed or not in Tauri environment:', e);
+                  }
+                }
+
                 const check = async () => {
+
                   try {
                     const r = await fetch('/api/health');
                     if (r.ok) {
