@@ -2888,19 +2888,42 @@
               check();
             };
 
-            // Restart & Reload — calls /api/restart-server, then polls
+            // Restart & Reload — use Tauri to start from CLI if available
             const restartBtn = document.getElementById('restartBtn');
             if (restartBtn) {
               restartBtn.addEventListener('click', async () => {
                 restartBtn.disabled = true;
                 document.getElementById('reconnectBtn').disabled = true;
-                status.textContent = '🚀 Starting server...';
+                status.textContent = '🚀 Launching server...';
                 startSpin();
-                try {
-                  await fetch('/api/restart-server', { method: 'POST' });
-                } catch (e) { /* process exited — expected */ }
-                await new Promise(r => setTimeout(r, 1500));
-                pollUntilOnline();
+
+                // TAURI INTEGRATION: Start via host CLI
+                let startedViaTauri = false;
+                if (window.__TAURI__) {
+                  try {
+                    // Normalize invoke for Tauri v1 or v2 (withGlobalTauri: true)
+                    const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
+                    if (invoke) {
+                      await invoke('start_server');
+                      startedViaTauri = true;
+                      status.textContent = '✅ Server command sent... Waiting...';
+                    }
+                  } catch (err) {
+                    console.error('Tauri launch failure:', err);
+                  }
+                }
+
+                if (!startedViaTauri) {
+                  // Fallback: try the API endpoint (only works if server was in a standby state)
+                  try {
+                    await fetch('/api/restart-server', { method: 'POST' });
+                  } catch (e) {
+                    status.textContent = '⚠️ Server dead. Please run node server.js manually!';
+                  }
+                }
+
+                // Poll until the server is back online
+                setTimeout(pollUntilOnline, 2000);
               });
             }
 
