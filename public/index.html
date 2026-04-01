@@ -2841,7 +2841,6 @@
           showToast(`Update failed: ${e.message}`, 'error');
         } finally {
           btn.disabled = false;
-          stopBtn.disabled = false;
           overlay.style.display = 'none';
           btn.textContent = originalText;
         }
@@ -2853,110 +2852,49 @@
         const offlineScreen = (title) => {
           document.body.innerHTML = `
             <style>
-              @keyframes spinPulse { 0%,100%{transform:rotate(0deg) scale(1);opacity:1} 50%{transform:rotate(180deg) scale(0.9);opacity:0.6} }
               body { margin:0; background:#05070a; font-family:Inter,sans-serif; }
             </style>
             <div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05070a;color:white;text-align:center;padding:20px;gap:20px;">
-              <img src="/app-icon.png" id="reconnectIcon" style="width:80px;height:80px;border-radius:20px;border:2px solid rgba(99,102,241,0.4);" alt="">
+              <img src="/app-icon.png" style="width:80px;height:80px;border-radius:20px;border:2px solid rgba(99,102,241,0.4);" alt="">
               <h1 style="font-size:40px;margin:0;font-weight:800;">${title}</h1>
-              <p id="reconnectStatus" style="color:#f59e0b;font-size:14px;margin:0;">Server is offline.</p>
-              <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-                <button id="restartBtn" style="background:#6366f1;border:none;color:white;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">🔄 Restart &amp; Reload</button>
-                <button id="reconnectBtn" style="background:transparent;border:2px solid rgba(99,102,241,0.4);color:#a5b4fc;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">📡 Just Reconnect</button>
-              </div>
+              <p id="reconnectStatus" style="color:#f59e0b;font-size:14px;margin:0;">Launch the backend terminal to continue.</p>
+              <button id="restartBtn" style="background:#6366f1;border:none;color:white;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">🔄 Restart & Reload</button>
             </div>`;
 
-
-          // Wire up the fresh DOM buttons
           setTimeout(() => {
             const status = document.getElementById('reconnectStatus');
-            const icon = document.getElementById('reconnectIcon');
-            const startSpin = () => { if (icon) icon.style.animation = 'spinPulse 1.2s ease-in-out infinite'; };
-
-            const pollUntilOnline = () => {
-              const check = async () => {
-                try {
-                  const r = await fetch('/api/health');
-                  if (r.ok) {
-                    status.textContent = '✅ Online! Reloading...';
-                    setTimeout(() => window.location.reload(), 600);
-                    return;
-                  }
-                } catch (e) {}
-                setTimeout(check, 1500);
-              };
-              check();
-            };
-
-            // Restart & Reload — use Tauri to start from CLI if available
             const restartBtn = document.getElementById('restartBtn');
             if (restartBtn) {
               restartBtn.addEventListener('click', async () => {
-                restartBtn.disabled = true;
-                document.getElementById('reconnectBtn').disabled = true;
-                status.textContent = '🚀 Launching server...';
-                startSpin();
-
-                // TAURI INTEGRATION: Start via host CLI
-                let startedViaTauri = false;
+                // The ONE SINGLE THING: Launch CLI
                 if (window.__TAURI__) {
                   try {
-                    // Normalize invoke for Tauri v1 or v2 (withGlobalTauri: true)
                     const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
                     if (invoke) {
                       await invoke('start_server');
-                      startedViaTauri = true;
-                      status.textContent = '✅ Server command sent... Waiting...';
+                      status.textContent = '🚀 Terminal launched! Reloading page...';
+                      setTimeout(() => window.location.reload(), 2000);
                     }
                   } catch (err) {
-                    console.error('Tauri launch failure:', err);
+                    status.textContent = '⚠️ Failed to launch terminal.';
                   }
+                } else {
+                  status.textContent = '⚠️ Not in Tauri. Run node server.js manually!';
                 }
-
-                if (!startedViaTauri) {
-                  // Fallback: try the API endpoint (only works if server was in a standby state)
-                  try {
-                    await fetch('/api/restart-server', { method: 'POST' });
-                  } catch (e) {
-                    status.textContent = '⚠️ Server dead. Please run node server.js manually!';
-                  }
-                }
-
-                // Poll until the server is back online
-                setTimeout(pollUntilOnline, 2000);
-              });
-            }
-
-            // Just Reconnect — polls for an already-running server, but also triggers CLI launch if in Tauri
-            const reconnectBtn = document.getElementById('reconnectBtn');
-            if (reconnectBtn) {
-              reconnectBtn.addEventListener('click', async () => {
-                reconnectBtn.disabled = true;
-                if (restartBtn) restartBtn.disabled = true;
-                status.textContent = '📡 Checking / Re-launching...';
-                startSpin();
-
-                // TAURI: Try to start from host CLI
-                if (window.__TAURI__) {
-                  try {
-                    const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
-                    if (invoke) await invoke('start_server');
-                  } catch (err) { console.error('Tauri launch failure:', err); }
-                }
-
-                pollUntilOnline();
               });
             }
           }, 10);
         };
 
         try {
+          // Stop server then show offline screen
           const res = await fetch('/api/stop-server', { method: 'POST' });
           offlineScreen(res.ok ? '🛑 Server Stopped' : '🏛️ Offline');
         } catch (err) {
           offlineScreen('🏛️ Dashboard Offline');
         }
       });
+
 
 
       // Initial Data
