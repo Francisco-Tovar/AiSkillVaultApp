@@ -1861,19 +1861,6 @@
           <p style="font-size:10px; color:var(--text-muted); margin-top:6px;">Choose a pre-built theme or design your own with the Custom Studio.</p>
         </div>
         
-        <div style="margin-bottom: 24px; padding-top:20px; border-top: 1px solid var(--border-primary);">
-          <label
-            style="display:block; font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-secondary);">ANTIGRAVITY
-            ROOT PATH</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="settingAntigravityPath" class="modal-input"
-              placeholder="e.g. C:\Users\thova\.gemini\antigravity" style="flex:1;">
-            <button class="btn btn-primary" id="saveSettingsBtn">Apply</button>
-          </div>
-          <p style="font-size:10px; color:var(--text-muted); margin-top:6px;">All bundles and skills will be resolved
-            relative to this folder.</p>
-        </div>
-
         <div style="padding-top:20px; border-top: 1px solid var(--border-primary);">
           <label
             style="display:block; font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-secondary);">LIBRARY
@@ -2570,30 +2557,11 @@
 
       // --- Settings Functionality ---
       const settingsModal = document.getElementById('settingsModal');
-      document.getElementById('openSettingsModal').addEventListener('click', async () => {
-        try {
-          const res = await fetch('/api/settings');
-          const config = await res.json();
-          document.getElementById('settingAntigravityPath').value = config.antigravityPath;
-          settingsModal.classList.add('show');
-        } catch (e) { showToast('Failed to load settings', 'error'); }
+      document.getElementById('openSettingsModal').addEventListener('click', () => {
+        settingsModal.classList.add('show');
       });
 
       document.getElementById('settingsModalClose').addEventListener('click', () => settingsModal.classList.remove('show'));
-
-      document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-        const pathValue = document.getElementById('settingAntigravityPath').value;
-        try {
-          const res = await fetch('/api/settings', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ antigravityPath: pathValue })
-          });
-          if (!res.ok) throw new Error('Failed to save path');
-          showToast('Settings saved successfully. Refreshing...', 'success');
-          setTimeout(() => window.location.reload(), 1000);
-        } catch (e) { showToast(e.message, 'error'); }
-      });
 
       document.getElementById('updateLibraryBtn').addEventListener('click', async () => {
         const btn = document.getElementById('updateLibraryBtn');

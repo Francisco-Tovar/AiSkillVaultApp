@@ -15,26 +15,8 @@ const PORT = 3847;
 const BUNDLES_FILE = path.join(__dirname, 'bundles.json');
 const APP_CONFIG_FILE = path.join(__dirname, 'vault_config.json');
 
-// ─── Config Helper ──────────────────────────
-function loadConfig() {
-  const defaultPath = path.join(process.env.USERPROFILE || process.env.HOME, '.gemini', 'antigravity');
-  if (!fs.existsSync(APP_CONFIG_FILE)) {
-    return { antigravityPath: defaultPath };
-  }
-  try {
-    return { ...{ antigravityPath: defaultPath }, ...JSON.parse(fs.readFileSync(APP_CONFIG_FILE, 'utf8')) };
-  } catch {
-    return { antigravityPath: defaultPath };
-  }
-}
-
-function saveConfig(config) {
-  fs.writeFileSync(APP_CONFIG_FILE, JSON.stringify(config, null, 2));
-}
-
 function getPaths() {
-  const config = loadConfig();
-  const root = config.antigravityPath;
+  const root = path.join(process.env.USERPROFILE || process.env.HOME, '.gemini', 'antigravity');
   return {
     root,
     skills: path.join(root, 'skills'),
@@ -58,6 +40,8 @@ const PROTECTED_ITEMS = new Set([
   'pptx',
   'xlsx',
   'node_modules',
+  'state.json',
+  'user_bundles.json'
 ]);
 
 app.use(express.json());
@@ -112,8 +96,9 @@ function loadBundles() {
   }
   const base = JSON.parse(fs.readFileSync(BUNDLES_FILE, 'utf8'));
   const user = loadUserBundles();
+  const paths = getPaths();
   
-  // Merge user bundles, tagging them so the frontend knows they can be edited/deleted
+  // Custom bundles
   const customBundles = user.bundles.map(b => ({
     ...b,
     isCustom: true,
@@ -121,21 +106,35 @@ function loadBundles() {
     pluginStatus: b.pluginStatus
   }));
 
+  // Identify unassigned skills (those not in base or custom bundles)
+  const bundledSkills = new Set();
+  base.bundles.forEach(b => b.skills.forEach(s => bundledSkills.add(s)));
+  customBundles.forEach(b => b.skills.forEach(s => bundledSkills.add(s)));
+
+  const vaultFiles = fs.existsSync(paths.vault) ? fs.readdirSync(paths.vault).filter(f => !PROTECTED_ITEMS.has(f) && fs.statSync(path.join(paths.vault, f)).isDirectory()) : [];
+  const activeFiles = fs.existsSync(paths.skills) ? fs.readdirSync(paths.skills).filter(f => !PROTECTED_ITEMS.has(f) && fs.statSync(path.join(paths.skills, f)).isDirectory()) : [];
+  
+  const allSkillsOnDisk = [...activeFiles, ...vaultFiles];
+  const unassignedSkills = allSkillsOnDisk.filter(s => !bundledSkills.has(s));
+
+  const allBundles = [...customBundles, ...base.bundles];
+  if (unassignedSkills.length > 0) {
+    allBundles.push({
+      id: '_unassigned',
+      name: '???? Unassigned Skills',
+      emoji: '????',
+      section: '???? Unassigned',
+      description: 'Skills not belonging to any specific bundle.',
+      skills: unassignedSkills
+    });
+  }
+
   return {
     ...base,
-    bundles: [...customBundles, ...base.bundles] // Custom at top logically
+    bundles: allBundles
   };
 }
 
-function isSkillActive(skillName) {
-  const skillPath = path.join(SKILLS_DIR, skillName);
-  return fs.existsSync(skillPath) && fs.statSync(skillPath).isDirectory();
-}
-
-function isSkillVaulted(skillName) {
-  const vaultPath = path.join(VAULT_DIR, skillName);
-  return fs.existsSync(vaultPath) && fs.statSync(vaultPath).isDirectory();
-}
 
 
 function moveSkill(skillName, active) {
@@ -156,25 +155,9 @@ function moveSkill(skillName, active) {
 
 // ─── Settings API ───────────────────────────────────────────
 
-app.get('/api/settings', (req, res) => {
-  res.json(loadConfig());
-});
-
-app.post('/api/settings', (req, res) => {
-  const { antigravityPath } = req.body;
-  if (!antigravityPath) return res.status(400).json({ error: 'antigravityPath is required' });
-  
-  const config = loadConfig();
-  config.antigravityPath = path.resolve(antigravityPath);
-  saveConfig(config);
-  res.json({ success: true, config });
-});
-
 app.post('/api/update-library', (req, res) => {
   const { exec } = require('child_process');
-  // Trigger npx antigravity-skills@latest to the current antigravityPath
-  const config = loadConfig();
-  const cmd = `npx -y antigravity-skills@latest`;
+  const cmd = `npx -y antigravity-awesome-skills@latest`;
   
   exec(cmd, { cwd: __dirname }, (error, stdout, stderr) => {
     if (error) {
@@ -324,9 +307,45 @@ app.get('/api/skills', (req, res) => {
     const vaultFiles = fs.existsSync(paths.vault) ? fs.readdirSync(paths.vault).filter(f => !PROTECTED_ITEMS.has(f)) : [];
     const activeFiles = fs.existsSync(paths.skills) ? fs.readdirSync(paths.skills).filter(f => !PROTECTED_ITEMS.has(f)) : [];
     
+    let allBundles = [];
+    try {
+      allBundles = loadBundles().bundles;
+    } catch(e) {}
+    
+    function enrich(f, active) {
+      const folder = path.join(active ? paths.skills : paths.vault, f);
+      let meta = { description: '', risk: 'none', source: 'community' };
+      const manifest = path.join(folder, 'skill.json');
+      if (fs.existsSync(manifest)) {
+        try {
+          const m = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+          meta.description = m.description || '';
+          meta.risk = m.risk || 'none';
+          meta.source = m.source || 'community';
+        } catch(e) {}
+      }
+      
+      const bundlesContaining = allBundles.filter(b => b.skills.includes(f));
+      const activatedByBundle = active && bundlesContaining.some(b => {
+        return b.skills.every(s => activeFiles.includes(s));
+      });
+
+      return {
+        name: f,
+        active,
+        meta,
+        bundles: bundlesContaining.map(b => ({
+          name: b.name,
+          emoji: b.emoji,
+          active: b.skills.every(s => activeFiles.includes(s))
+        })),
+        activatedByBundle
+      };
+    }
+
     const skills = [
-      ...vaultFiles.map(f => ({ name: f, active: false })),
-      ...activeFiles.map(f => ({ name: f, active: true }))
+      ...vaultFiles.map(f => enrich(f, false)),
+      ...activeFiles.map(f => enrich(f, true))
     ];
     res.json({ skills });
   } catch (err) {
@@ -438,6 +457,8 @@ app.post('/api/bundles/deactivate-all', (req, res) => {
     }
     
     state.activeBundles = [];
+    saveState(state);
+    
     res.json({
       action: 'deactivate-all',
       skillsMoved: moved
@@ -481,7 +502,7 @@ function syncStateWithFilesystem() {
 
   const inVault = fs.readdirSync(paths.vault);
   for (const item of inVault) {
-    if (item === 'state.json' || !fs.statSync(path.join(paths.vault, item)).isDirectory()) continue;
+    if (PROTECTED_ITEMS.has(item) || !fs.statSync(path.join(paths.vault, item)).isDirectory()) continue;
     if (shouldBeActive.has(item)) {
       moveSkill(item, true);
       activeCount++;
