@@ -12,7 +12,6 @@ const path = require('path');
 const app = express();
 const PORT = 3847;
 
-const BUNDLES_FILE = path.join(__dirname, 'bundles.json');
 const APP_CONFIG_FILE = path.join(__dirname, 'vault_config.json');
 
 function getPaths() {
@@ -59,14 +58,60 @@ function ensureVaultDir() {
 function loadState() {
   const paths = getPaths();
   ensureVaultDir();
-  if (!fs.existsSync(paths.state)) {
-    return { activeBundles: [], lastUpdated: new Date().toISOString() };
-  }
   try {
-    return JSON.parse(fs.readFileSync(paths.state, 'utf8'));
+    const s = JSON.parse(fs.readFileSync(paths.state, 'utf8'));
+    if (!s.activeBundles) s.activeBundles = [];
+    if (!s.favorites) s.favorites = [];
+    return s;
   } catch {
-    return { activeBundles: [], lastUpdated: new Date().toISOString() };
+    return { activeBundles: [], favorites: [], lastUpdated: new Date().toISOString() };
   }
+}
+
+function parseMetadata(folder) {
+  const meta = { description: '', risk: 'none', source: 'community' };
+  
+  // 1. Try skill.json
+  const manifest = path.join(folder, 'skill.json');
+  if (fs.existsSync(manifest)) {
+    try {
+      const m = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+      meta.description = m.description || '';
+      meta.risk = m.risk || 'none';
+      meta.source = m.source || 'community';
+      return meta;
+    } catch(e) {}
+  }
+
+  // 2. Try SKILL.md YAML frontmatter
+  const skillMd = path.join(folder, 'SKILL.md');
+  if (fs.existsSync(skillMd)) {
+    try {
+      const content = fs.readFileSync(skillMd, 'utf8');
+      const lines = content.split('\n');
+      if (lines[0].trim() === '---') {
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (line === '---') break;
+          if (line.includes(':')) {
+            const [key, ...valParts] = line.split(':');
+            const k = key.trim().toLowerCase();
+            let v = valParts.join(':').trim();
+            // Remove quotes if present
+            if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+              v = v.substring(1, v.length - 1);
+            }
+            if (k === 'description') meta.description = v;
+            if (k === 'risk') meta.risk = v;
+            if (k === 'source') meta.source = v;
+          }
+        }
+        return meta;
+      }
+    } catch(e) {}
+  }
+
+  return meta;
 }
 
 function saveState(state) {
@@ -90,11 +135,122 @@ function saveUserBundles(data) {
   fs.writeFileSync(paths.userBundles, JSON.stringify(data, null, 2));
 }
 
-function loadBundles() {
-  if (!fs.existsSync(BUNDLES_FILE)) {
-    throw new Error('bundles.json not found. Run "node generate-bundles.js" first.');
+function parseBundlesMd() {
+  const paths = getPaths();
+  const bundlesMdPath = path.join(paths.skills, 'docs', 'users', 'bundles.md');
+  const bundles = [];
+
+  if (!fs.existsSync(bundlesMdPath)) return { bundles };
+
+  const content = fs.readFileSync(bundlesMdPath, 'utf8');
+  const lines = content.split(/\r?\n/);
+  
+  let currentSection = '';
+  let currentBundle = null;
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // Detect section headers (## level)
+    const sectionMatch = line.match(/^## (.+)/);
+    if (sectionMatch && !line.startsWith('### ') && !line.startsWith('## Quick Start') 
+        && !line.startsWith('## 📚 How to Use') && !line.startsWith('## 🧩 Recommended')
+        && !line.startsWith('## Learning Paths') && !line.startsWith('## Contributing')
+        && !line.startsWith('## Related Documentation')) {
+      currentSection = sectionMatch[1].replace(/^[^\w]*/, '').trim();
+    }
+    
+    // Detect bundle headers (### level with emoji)
+    const bundleMatch = line.match(/^### (.+)/);
+    if (bundleMatch) {
+      const rawTitle = bundleMatch[1].trim();
+      
+      // Skip non-bundle headers
+      if (rawTitle.startsWith('1)') || rawTitle.startsWith('2)') || rawTitle.startsWith('3)') 
+          || rawTitle.startsWith('4)') || rawTitle === 'Beginner → Intermediate → Advanced') continue;
+      
+      // Save previous bundle
+      if (currentBundle) {
+        bundles.push(currentBundle);
+      }
+      
+      // Extract emoji
+      const emojiMatch = rawTitle.match(/^(\p{Emoji_Presentation}|\p{Emoji}\uFE0F?)/u);
+      const emoji = emojiMatch ? emojiMatch[0] : '📦';
+      
+      // Create ID from title
+      const cleanTitle = rawTitle.replace(/^[\p{Emoji_Presentation}\p{Emoji}\uFE0F\s]*/u, '').trim();
+      const nameInQuotes = cleanTitle.match(/["""](.+?)["""]/);
+      const displayName = nameInQuotes ? nameInQuotes[1] : cleanTitle;
+      const id = displayName.toLowerCase()
+        .replace(/the\s+/g, '')
+        .replace(/["""''&]/g, '')
+        .replace(/\s+pack$/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      
+      currentBundle = {
+        id,
+        name: rawTitle,
+        emoji,
+        section: currentSection,
+        description: '',
+        pluginStatus: '',
+        skills: [],
+      };
+      continue;
+    }
+    
+    if (!currentBundle) continue;
+    
+    // Detect italic description line
+    if (line.match(/^_.*_$/) && !currentBundle.description) {
+      currentBundle.description = line.replace(/^_|_$/g, '').trim();
+      continue;
+    }
+    
+    // Detect plugin status
+    if (line.includes('Plugin status:')) {
+      currentBundle.pluginStatus = line.replace(/\*\*/g, '').replace('Plugin status:', '').trim();
+      continue;
+    }
+    
+    // Detect skill list items: - [`skill-name`](path)
+    const skillMatch = line.match(/^- \[`?([^`\]]+)`?\]\(.*?\)(?::?\s*(.*))?/);
+    if (skillMatch) {
+      let skillName = skillMatch[1];
+      const urlMatch = line.match(/\]\(.*?skills\/([^/)]+)\/?/);
+      if (urlMatch) {
+        skillName = urlMatch[1];
+      }
+      
+      const subPathMatch = line.match(/\]\(.*?skills\/([^)]+)\/?/);
+      if (subPathMatch) {
+        const fullPath = subPathMatch[1].replace(/\/$/, '');
+        skillName = fullPath.includes('/') ? fullPath.split('/')[0] : fullPath;
+      }
+      
+      currentBundle.skills.push(skillName);
+      continue;
+    }
   }
-  const base = JSON.parse(fs.readFileSync(BUNDLES_FILE, 'utf8'));
+  
+  if (currentBundle) {
+    bundles.push(currentBundle);
+  }
+  
+  const realBundles = bundles.filter(b => b.skills.length > 0);
+  for (const b of realBundles) {
+    b.skills = [...new Set(b.skills)];
+  }
+
+  return { bundles: realBundles };
+}
+
+function loadBundles() {
+  const base = parseBundlesMd();
   const user = loadUserBundles();
   const paths = getPaths();
   
@@ -106,7 +262,7 @@ function loadBundles() {
     pluginStatus: b.pluginStatus
   }));
 
-  // Identify unassigned skills (those not in base or custom bundles)
+  // Identify unassigned skills
   const bundledSkills = new Set();
   base.bundles.forEach(b => b.skills.forEach(s => bundledSkills.add(s)));
   customBundles.forEach(b => b.skills.forEach(s => bundledSkills.add(s)));
@@ -121,9 +277,9 @@ function loadBundles() {
   if (unassignedSkills.length > 0) {
     allBundles.push({
       id: '_unassigned',
-      name: '???? Unassigned Skills',
-      emoji: '????',
-      section: '???? Unassigned',
+      name: '📦 Unassigned Skills',
+      emoji: '📂',
+      section: '📂 Unassigned',
       description: 'Skills not belonging to any specific bundle.',
       skills: unassignedSkills
     });
@@ -134,6 +290,9 @@ function loadBundles() {
     bundles: allBundles
   };
 }
+
+// Health check endpoint
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 
 
@@ -242,6 +401,9 @@ app.get('/api/bundles', (req, res) => {
     if (!fs.existsSync(paths.vault)) fs.mkdirSync(paths.vault, { recursive: true });
     if (!fs.existsSync(paths.skills)) fs.mkdirSync(paths.skills, { recursive: true });
     
+    // Load state for favorites
+    const state = loadState();
+    
     const vaultFiles = fs.existsSync(paths.vault) ? fs.readdirSync(paths.vault).filter(f => !PROTECTED_ITEMS.has(f)) : [];
     const activeFiles = fs.existsSync(paths.skills) ? fs.readdirSync(paths.skills).filter(f => !PROTECTED_ITEMS.has(f)) : [];
     
@@ -262,27 +424,14 @@ app.get('/api/bundles', (req, res) => {
         const exists = isActive || vaultSet.has(s);
         if (isActive) activeCount++;
         
-        // Extract basic metadata if it exists
         const folder = isActive ? path.join(paths.skills, s) : path.join(paths.vault, s);
-        let desc = '';
-        let risk = 'none';
-        let source = 'community';
-
-        const manifest = path.join(folder, 'skill.json');
-        if (fs.existsSync(manifest)) {
-          try {
-            const m = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-            desc = m.description || '';
-            risk = m.risk || 'none';
-            source = m.source || 'community';
-          } catch(e) {}
-        }
-
-        skillsMeta[s] = { exists, description: desc, risk, source };
+        const meta = parseMetadata(folder);
+        skillsMeta[s] = { exists, ...meta };
       }
 
       const active = activeCount > 0 && activeCount === totalCount;
-      return { ...b, active, activeSkillCount: activeCount, totalSkillCount: totalCount, skillsMeta };
+      const favorite = (state.favorites || []).includes(b.id);
+      return { ...b, active, favorite, activeSkillCount: activeCount, totalSkillCount: totalCount, skillsMeta };
     });
 
     res.json({ 
@@ -291,6 +440,7 @@ app.get('/api/bundles', (req, res) => {
       stats: {
         totalBundles: bundles.length,
         activeBundles: bundles.filter(b => b.active).length,
+        favoriteBundles: bundles.filter(b => b.favorite).length,
         activeSkills: activeFiles.length,
         vaultedSkills: vaultFiles.length
       }
@@ -314,16 +464,7 @@ app.get('/api/skills', (req, res) => {
     
     function enrich(f, active) {
       const folder = path.join(active ? paths.skills : paths.vault, f);
-      let meta = { description: '', risk: 'none', source: 'community' };
-      const manifest = path.join(folder, 'skill.json');
-      if (fs.existsSync(manifest)) {
-        try {
-          const m = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-          meta.description = m.description || '';
-          meta.risk = m.risk || 'none';
-          meta.source = m.source || 'community';
-        } catch(e) {}
-      }
+      const meta = parseMetadata(folder);
       
       const bundlesContaining = allBundles.filter(b => b.skills.includes(f));
       const activatedByBundle = active && bundlesContaining.some(b => {
@@ -413,6 +554,26 @@ app.post('/api/bundles/:id/deactivate', (req, res) => {
   }
 });
 
+// Toggle favorite status
+app.post('/api/bundles/:id/toggle-favorite', (req, res) => {
+  try {
+    const { id } = req.params;
+    const state = loadState();
+    if (!state.favorites) state.favorites = [];
+    
+    if (state.favorites.includes(id)) {
+      state.favorites = state.favorites.filter(fid => fid !== id);
+    } else {
+      state.favorites.push(id);
+    }
+    
+    saveState(state);
+    res.json({ success: true, favorite: state.favorites.includes(id) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Activate all bundles
 app.post('/api/bundles/activate-all', (req, res) => {
   try {
@@ -437,6 +598,43 @@ app.post('/api/bundles/activate-all', (req, res) => {
     
     res.json({ action: 'activate-all', skillsMoved: moved });
   } catch (e) { res.status(500).json({ error: e.message }); }
+});
+// Activate a single skill
+app.post('/api/skills/:name/activate', (req, res) => {
+  try {
+    const { name } = req.params;
+    const paths = getPaths();
+    const folderPath = path.join(paths.vault, name);
+    if (!fs.existsSync(folderPath)) return res.status(404).json({ error: 'Skill not found in vault' });
+    
+    moveSkill(name, true);
+    
+    const vaultFiles = fs.readdirSync(paths.vault).filter(f => !PROTECTED_ITEMS.has(f)).length;
+    const activeFiles = fs.readdirSync(paths.skills).filter(f => !PROTECTED_ITEMS.has(f)).length;
+    
+    res.json({ success: true, activeSkills: activeFiles, vaultedSkills: vaultFiles });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Deactivate a single skill
+app.post('/api/skills/:name/deactivate', (req, res) => {
+  try {
+    const { name } = req.params;
+    const paths = getPaths();
+    const folderPath = path.join(paths.skills, name);
+    if (!fs.existsSync(folderPath)) return res.status(404).json({ error: 'Skill not found in active dir' });
+    
+    moveSkill(name, false);
+    
+    const vaultFiles = fs.readdirSync(paths.vault).filter(f => !PROTECTED_ITEMS.has(f)).length;
+    const activeFiles = fs.readdirSync(paths.skills).filter(f => !PROTECTED_ITEMS.has(f)).length;
+    
+    res.json({ success: true, activeSkills: activeFiles, vaultedSkills: vaultFiles });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // Deactivate all bundles
@@ -468,12 +666,26 @@ app.post('/api/bundles/deactivate-all', (req, res) => {
   }
 });
 
+// Kill the server
+app.post('/api/stop-server', (req, res) => {
+  res.json({ success: true, message: 'Server stopping in 500ms...' });
+  setTimeout(() => {
+    process.exit(0);
+  }, 500);
+});
+
 // ─── Startup Synchronization ──────────────────────────────────
 
 function syncStateWithFilesystem() {
-  console.log('🔄 Sychronizing bundles with filesystem to ensure match...');
+  console.log('🔄 Synchronizing bundles with filesystem to ensure match...');
   const paths = getPaths();
-  const bundlesData = loadBundles();
+  let bundlesData;
+  try {
+     bundlesData = loadBundles();
+  } catch(e) {
+     console.error('⚠️ Could not load bundles for sync:', e.message);
+     return;
+  }
   const state = loadState();
   
   if (!fs.existsSync(paths.skills)) fs.mkdirSync(paths.skills, { recursive: true });
@@ -491,21 +703,33 @@ function syncStateWithFilesystem() {
   let vaultCount = 0;
   let activeCount = 0;
 
+  // Process items in active skills dir
   const inSkills = fs.readdirSync(paths.skills);
   for (const item of inSkills) {
     if (PROTECTED_ITEMS.has(item)) continue;
-    if (fs.statSync(path.join(paths.skills, item)).isDirectory() && !shouldBeActive.has(item)) {
-      moveSkill(item, false);
-      vaultCount++;
+    const itemPath = path.join(paths.skills, item);
+    try {
+      if (fs.statSync(itemPath).isDirectory() && !shouldBeActive.has(item)) {
+        moveSkill(item, false);
+        vaultCount++;
+      }
+    } catch(err) {
+      console.warn(`⚠️ Skipped item during sync: ${item} - ${err.message}`);
     }
   }
 
+  // Process items in vault dir
   const inVault = fs.readdirSync(paths.vault);
   for (const item of inVault) {
-    if (PROTECTED_ITEMS.has(item) || !fs.statSync(path.join(paths.vault, item)).isDirectory()) continue;
-    if (shouldBeActive.has(item)) {
-      moveSkill(item, true);
-      activeCount++;
+    if (PROTECTED_ITEMS.has(item)) continue;
+    const itemPath = path.join(paths.vault, item);
+    try {
+      if (fs.statSync(itemPath).isDirectory() && shouldBeActive.has(item)) {
+        moveSkill(item, true);
+        activeCount++;
+      }
+    } catch(err) {
+      console.warn(`⚠️ Skipped item during sync: ${item} - ${err.message}`);
     }
   }
 
@@ -518,16 +742,11 @@ function syncStateWithFilesystem() {
 
 // ─── Start ──────────────────────────────────────────────────
 
-try {
-  syncStateWithFilesystem();
-} catch(e) {
-  console.error('Failed to sync on startup:', e.message);
-}
+syncStateWithFilesystem();
 
 app.listen(PORT, () => {
   const paths = getPaths();
   console.log(`\n🏛️  AI Awesome Skills Vault running at http://localhost:${PORT}`);
   console.log(`📁  Skills dir: ${paths.skills}`);
-  console.log(`🔒  Vault dir:  ${paths.vault}`);
-  console.log(`📦  Bundles:    ${BUNDLES_FILE}\n`);
+  console.log(`🔒  Vault dir:  ${paths.vault}\n`);
 });

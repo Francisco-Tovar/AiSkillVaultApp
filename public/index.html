@@ -57,7 +57,7 @@
       --border-primary: rgba(139, 92, 246, 0.15);
       --text-primary: #f5f3ff;
       --text-secondary: #c4b5fd;
-      --text-muted: #7c3aed80;
+      --text-muted: #fbbf24;
       --accent-primary: #8b5cf6;
       --accent-glow: rgba(139, 92, 246, 0.2);
     }
@@ -286,12 +286,19 @@
 
     /* ── Header ─────────────────────────────────── */
     .header {
-      padding: 28px 0 20px;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-primary);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-primary);
+      margin: 0 -20px;
     }
 
     .header-left {
@@ -321,7 +328,8 @@
     .hero-description {
       font-size: 13px;
       color: var(--text-secondary);
-      margin: -10px 0 20px;
+      margin: 15px 0 25px;
+      padding-top: 5px;
     }
 
     .header-actions {
@@ -444,17 +452,46 @@
       color: var(--accent-cyan);
     }
 
-    /* ── Tab Navigation ────────────────────────── */
     .tab-nav {
       display: flex;
-      gap: 4px;
-      margin-bottom: 18px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
       border-bottom: 1px solid var(--border-primary);
       padding-bottom: 0;
+      position: sticky !important;
+      top: 66px !important; /* Match header height */
+      z-index: 90 !important;
+      background: var(--bg-primary) !important;
+      backdrop-filter: blur(20px);
+      margin-left: -20px;
+      margin-right: -20px;
+      padding: 0 20px;
+      flex-wrap: wrap;
+      min-height: 44px;
+    }
+
+    @media (max-width: 760px) {
+      .header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 100 !important;
+      }
+      .tab-nav {
+        position: sticky !important;
+        top: 66px !important;
+        z-index: 90 !important;
+        padding: 5px 20px;
+      }
+    }
+
+    .tab-btns {
+      display: flex;
+      gap: 4px;
     }
 
     .tab-btn {
-      padding: 8px 18px;
+      padding: 6px 14px;
       background: transparent;
       border: none;
       border-bottom: 2px solid transparent;
@@ -487,23 +524,24 @@
       display: block;
     }
 
-    /* ── Toolbar (search + view toggle) ────────── */
-    .toolbar {
+    .toolbar, .skill-filter-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      margin-bottom: 24px;
+      flex: 1;
+      padding: 4px 0;
     }
 
     .search-wrap {
       flex: 1;
       position: relative;
+      min-width: 150px;
     }
 
     .search-wrap input {
       width: 100%;
-      padding: 10px 14px 10px 40px;
-      border-radius: var(--radius-md);
+      padding: 7px 12px 7px 34px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border-primary);
       background: var(--bg-card);
       color: var(--text-primary);
@@ -541,7 +579,7 @@
     }
 
     .view-btn {
-      padding: 8px 13px;
+      padding: 6px 10px;
       background: transparent;
       border: none;
       color: var(--text-muted);
@@ -567,11 +605,19 @@
     /* ── Sections (Masonry Display) ─────────────── */
     #bundlesContainer {
       column-width: 580px;
-      /* Wide enough for two bundle cards + padding */
       column-gap: 20px;
     }
 
     .section {
+      margin-bottom: 28px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      display: inline-block;
+      width: 100%;
+    }
+
+    /* Personal & Favorites: participate in masonry rather than forcing full-width break */
+    .section-inline {
       margin-bottom: 28px;
       break-inside: avoid;
       page-break-inside: avoid;
@@ -720,15 +766,29 @@
     }
 
     @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
 
-      0%,
-      100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: 0.4;
-      }
+    .star-toggle {
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all var(--transition);
+      user-select: none;
+      margin-top: 4px;
+      opacity: 0.5;
+    }
+    
+    .star-toggle:hover {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+    
+    .star-toggle.favorited {
+      color: var(--accent-amber);
+      opacity: 1;
+      filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.3));
     }
 
     /* ── Bundle Info ────────────────────────────── */
@@ -1135,9 +1195,16 @@
 
     /* ── Skills Tab List ────────────────────────── */
     .skills-tab-list {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+      gap: 6px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .skills-tab-list {
+        grid-template-columns: 1fr;
+      }
     }
 
     .skill-row {
@@ -1145,10 +1212,11 @@
       border: 1px solid var(--border-primary);
       border-radius: var(--radius-sm);
       display: flex;
-      align-items: stretch;
-      gap: 12px;
-      padding: 10px 14px;
+      flex-direction: column; /* Stack vertically for more horizontal space */
+      gap: 10px;
+      padding: 12px 14px;
       transition: all var(--transition);
+      position: relative;
     }
 
     .skill-row:hover {
@@ -1163,47 +1231,64 @@
       opacity: 0.7;
     }
 
+    .skill-row-desc-container {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, margin-top 0.3s;
+    }
+
+    .skill-row.expanded .skill-row-desc-container {
+      max-height: 800px;
+      margin-top: 8px;
+    }
+
+    .skill-row-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding-left: 2px;
+      border-left: 2px solid var(--border-primary);
+      padding-left: 8px;
+    }
+
     .skill-row-main {
       flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 3px;
+      cursor: pointer;
     }
 
-    .skill-row-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .skill-row-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .skill-row-desc {
-      font-size: 12px;
+    .skill-row-expand-icon {
+      font-size: 10px;
       color: var(--text-muted);
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      transition: transform 0.2s;
+      margin-left: auto;
+    }
+
+    .skill-row.expanded .skill-row-expand-icon {
+      transform: rotate(180deg);
     }
 
     .skill-row-bundles {
       display: flex;
       gap: 5px;
       flex-shrink: 0;
-      align-items: flex-start;
+      align-items: center;
+      flex-direction: row; 
       flex-wrap: wrap;
-      justify-content: flex-end;
-      max-width: 320px;
+      justify-content: flex-start;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .skill-row.expanded .skill-row-bundles {
+      max-width: none;
+    }
+    
+    .skill-row.expanded .skill-row-bundles .bundle-pill {
+      margin-bottom: 2px;
     }
 
     .bundle-pill {
@@ -1230,11 +1315,23 @@
       color: var(--text-muted);
     }
 
-    .skill-filter-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 14px;
+    .desc-toggle-label {
+      display: flex; 
+      align-items: center; 
+      gap: 6px; 
+      cursor: pointer; 
+      font-size: 11px; 
+      color: var(--text-secondary); 
+      margin-right: 8px; 
+      white-space: nowrap;
+      height: 100%;
+    }
+
+    .desc-toggle-label input[type="checkbox"] {
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+      margin: 0;
     }
 
     .filter-chip {
@@ -1595,6 +1692,11 @@
       background: rgba(255, 255, 255, 0.15);
     }
 
+    @keyframes spinPulse {
+      0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+      50% { transform: rotate(180deg) scale(0.9); opacity: 0.6; }
+    }
+
     @media (max-width: 700px) {
       .stats-bar {
         grid-template-columns: repeat(2, 1fr);
@@ -1632,11 +1734,7 @@
         <button class="btn btn-deactivate" id="deactivateAll">⬇ Vault All</button>
       </div>
     </header>
-
-    <div class="hero-description">
-      Manage Antigravity skill bundles — toggle packs on/off to control context usage
-    </div>
-
+    
     <div class="stats-bar">
       <div class="stat-card">
         <div class="stat-label">Active Bundles</div>
@@ -1656,38 +1754,50 @@
       </div>
     </div>
 
-    <!-- Tab Navigation -->
+    <!-- Tab Navigation Reverted Outside Header -->
     <nav class="tab-nav">
-      <button class="tab-btn active" id="tabBundles">📦 Bundles</button>
-      <button class="tab-btn" id="tabSkills">⚡ Skills</button>
-    </nav>
+      <div class="tab-btns">
+        <button class="tab-btn active" id="tabBundles" onclick="switchTab('bundles')">📦 Bundles</button>
+        <button class="tab-btn" id="tabSkills" onclick="switchTab('skills')">⚡ Skills</button>
+      </div>
 
-    <!-- Bundles Panel -->
-    <div class="tab-panel active" id="panelBundles">
-      <div class="toolbar">
+      <!-- Bundles Toolbar (Inside Tab Nav) -->
+      <div id="bundlesToolbar" class="toolbar">
         <div class="search-wrap">
           <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="Search bundles or skills..." />
+          <input type="text" id="searchInput" placeholder="Search bundles..." />
         </div>
         <div class="view-toggle">
           <button class="view-btn active" id="viewCards" title="Card view">⊞ Cards</button>
           <button class="view-btn" id="viewList" title="List view">☰ List</button>
         </div>
       </div>
+
+      <!-- Skills Toolbar (Inside Tab Nav, hidden initially) -->
+      <div id="skillsToolbar" class="skill-filter-bar" style="display:none;">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="skillSearchInput" placeholder="Search skills..." />
+        </div>
+        <label class="desc-toggle-label">
+          <input type="checkbox" id="toggleAllSkillsDesc" onchange="renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter)">
+          <span>Details</span>
+        </label>
+        <div style="display:flex; gap:6px;">
+          <button class="filter-chip active" id="filterAll">All</button>
+          <button class="filter-chip" id="filterActive">Active</button>
+          <button class="filter-chip" id="filterVaulted">Vaulted</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Bundles Panel -->
+    <div class="tab-panel active" id="panelBundles">
       <div id="bundlesContainer"></div>
     </div>
 
     <!-- Skills Panel -->
     <div class="tab-panel" id="panelSkills">
-      <div class="skill-filter-bar">
-        <div class="search-wrap" style="flex:1;">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="skillSearchInput" placeholder="Search skills..." />
-        </div>
-        <button class="filter-chip active" id="filterAll">All</button>
-        <button class="filter-chip" id="filterActive">Active</button>
-        <button class="filter-chip" id="filterVaulted">Vaulted</button>
-      </div>
       <div id="skillsContainer"></div>
     </div>
   </div>
@@ -1831,7 +1941,13 @@
 
   <!-- Settings Modal -->
   <div class="modal-overlay" id="settingsModal">
-    <div class="modal">
+    <div class="modal" style="position:relative; overflow:hidden;">
+      <!-- Update spinner overlay -->
+      <div id="settingsUpdatingOverlay" style="display:none; position:absolute; inset:0; background:rgba(5,7,10,0.88); z-index:20; flex-direction:column; align-items:center; justify-content:center; gap:16px; backdrop-filter:blur(4px);">
+        <img src="/app-icon.png" style="width:64px; height:64px; border-radius:16px; animation: spinPulse 1.2s ease-in-out infinite;" alt="Updating...">
+        <div style="font-size:15px; font-weight:600; color:var(--text-primary);">Updating Library...</div>
+        <div id="settingsUpdateStatus" style="font-size:13px; color:var(--accent-amber);">Preparing...</div>
+      </div>
       <div class="modal-header">
         <h2>📂 Vault Settings</h2>
         <button class="modal-close" id="settingsModalClose">✕</button>
@@ -1858,18 +1974,30 @@
             </select>
             <button class="btn btn-primary" id="openThemeModal" title="Configure Custom Colors" style="display:none; padding:10px 14px;">🛠️ Edit Custom</button>
           </div>
-          <p style="font-size:10px; color:var(--text-muted); margin-top:6px;">Choose a pre-built theme or design your own with the Custom Studio.</p>
+          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:6px;">Choose a pre-built theme or design your own with the Custom Studio.</p>
         </div>
         
-        <div style="padding-top:20px; border-top: 1px solid var(--border-primary);">
-          <label
-            style="display:block; font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-secondary);">LIBRARY
-            MANAGEMENT</label>
-          <button class="btn" style="width:100%; justify-content:center; padding:12px;" id="updateLibraryBtn">⚡ Update
-            Skill Library (CLI)</button>
-          <p style="font-size:10px; color:var(--text-muted); margin-top:6px;">This will pull the latest curated asset
-            packs and bundle definitions using the Antigravity CLI.</p>
+        <div style="padding-top:20px; border-top: 1px solid var(--border-primary); display: flex; flex-direction: column; gap: 8px;">
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary);">LIBRARY MANAGEMENT</label>
+          <button class="btn" style="width:100%; justify-content:center; padding:12px;" id="updateLibraryBtn">⚡ Update Skill Library (CLI)</button>
+          <button class="btn btn-deactivate" style="width:100%; justify-content:center; padding:12px;" id="stopServerBtn">🛑 Stop Server</button>
+          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Update pulls the latest curated asset packs. Stop Server will terminate the backend process.</p>
         </div>
+      </div>
+    </div>
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-box" style="max-width: 400px; padding: 0; background: var(--bg-secondary); border: 1px solid var(--border-primary); box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+      <div class="modal-header" style="border-bottom: 1px solid var(--border-primary); padding: 16px 20px;">
+        <div class="modal-title" id="confirmTitle" style="font-size: 15px; font-weight: 700;">Confirm Action</div>
+        <button class="modal-close" id="confirmModalClose">✕</button>
+      </div>
+      <div class="modal-body" id="confirmBody" style="padding: 24px; font-size: 14px; line-height: 1.6; color: var(--text-primary);">
+        Are you sure?
+      </div>
+      <div class="modal-footer" style="padding: 16px 20px; border-top: 1px solid var(--border-primary); display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn" id="confirmCancelBtn" style="padding: 10px 20px;">Cancel</button>
+        <button class="btn btn-primary" id="confirmActionBtn" style="padding: 10px 24px;">Confirm</button>
       </div>
     </div>
   </div>
@@ -1909,6 +2037,27 @@
       return res.json();
     }
 
+    // ─── Confirm Modal ──────────────────────────
+    let confirmResolver = null;
+    function showConfirm(title, message) {
+      return new Promise(resolve => {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmBody').textContent = message;
+        document.getElementById('confirmModal').classList.add('show');
+        confirmResolver = resolve;
+      });
+    }
+
+    function closeConfirm(result) {
+      document.getElementById('confirmModal').classList.remove('show');
+      if (confirmResolver) confirmResolver(result);
+      confirmResolver = null;
+    }
+
+    document.getElementById('confirmModalClose').onclick = () => closeConfirm(false);
+    document.getElementById('confirmCancelBtn').onclick = () => closeConfirm(false);
+    document.getElementById('confirmActionBtn').onclick = () => closeConfirm(true);
+
     // ─── Toast ──────────────────────────────────
     function showToast(msg, type = 'success') {
       const c = document.getElementById('toastContainer');
@@ -1920,11 +2069,45 @@
     }
 
     // ─── Stats ──────────────────────────────────
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      
+      const btn = tabId === 'bundles' ? 'tabBundles' : 'tabSkills';
+      const panel = tabId === 'bundles' ? 'panelBundles' : 'panelSkills';
+      const toolbar = tabId === 'bundles' ? 'bundlesToolbar' : 'skillsToolbar';
+      const otherToolbar = tabId === 'bundles' ? 'skillsToolbar' : 'bundlesToolbar';
+
+      const btnEl = document.getElementById(btn);
+      const panelEl = document.getElementById(panel);
+      const toolbarEl = document.getElementById(toolbar);
+      const otherToolbarEl = document.getElementById(otherToolbar);
+
+      if (btnEl) btnEl.classList.add('active');
+      if (panelEl) panelEl.classList.add('active');
+      
+      // Toggle toolbar visibility inside the nav bar
+      if (toolbarEl) toolbarEl.style.display = 'flex';
+      if (otherToolbarEl) otherToolbarEl.style.display = 'none';
+
+      localStorage.setItem('activeTab', tabId);
+      
+      // Load/Render skills if switching to skills tab
+      if (tabId === 'skills') {
+        if (skillsData) {
+          renderSkillsTab(skillsData, document.getElementById('skillSearchInput').value, skillFilter);
+        } else {
+          refreshSkills();
+        }
+      }
+    }
+
     function updateStats(stats) {
-      document.getElementById('statActiveBundles').textContent = stats.activeBundles;
-      document.getElementById('statActiveSkills').textContent = stats.activeSkills;
-      document.getElementById('statVaultedSkills').textContent = stats.vaultedSkills;
-      document.getElementById('statTotalBundles').textContent = stats.totalBundles;
+      const ids = ['statActiveBundles', 'statActiveSkills', 'statVaultedSkills', 'statTotalBundles'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = stats[id.charAt(4).toLowerCase() + id.slice(5)];
+      });
     }
 
     // ─── Helpers ────────────────────────────────
@@ -1966,6 +2149,7 @@
                 <span class="slider"></span>
               </label>
               <span class="toggle-label ${active ? 'on' : 'off'}">${active ? 'ON' : 'OFF'}</span>
+              <span class="star-toggle ${b.favorite ? 'favorited' : ''}" data-id="${b.id}" title="Pin to Top">${b.favorite ? '★' : '☆'}</span>
             </div>
             <div class="bundle-info">
               <div class="bundle-name">
@@ -2007,10 +2191,14 @@
                 <span class="slider"></span>
               </label>
               <span class="list-toggle-label ${active ? 'on' : 'off'}">${active ? 'ON' : 'OFF'}</span>
+              <span class="star-toggle ${b.favorite ? 'favorited' : ''}" data-id="${b.id}" title="Pin to Top">${b.favorite ? '★' : '☆'}</span>
             </div>
             <div class="list-name">
               <span>${b.emoji}</span>
-              <span style="flex:1; display:flex; align-items:center; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(name)}</span>
+              <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+                <span style="display:flex; align-items:center; font-weight:700;">${escapeHtml(name)}</span>
+                <span style="font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(b.description)}</span>
+              </div>
               ${b.isCustom ? `
               <div class="bundle-actions">
                 <button class="bundle-action-btn edit-bundle" data-id="${b.id}" title="Edit Bundle">✏️</button>
@@ -2053,19 +2241,21 @@
       const container = document.getElementById('bundlesContainer');
       const fl = filter.toLowerCase();
 
-      // Filter out Unassigned bundle if present as it's redundant now
       const visible = data.bundles.filter(b => b.id !== '_unassigned' && b.id !== 'unassigned' && (
         !fl || b.name.toLowerCase().includes(fl) || b.description.toLowerCase().includes(fl) || b.skills.some(s => s.toLowerCase().includes(fl))
       ));
 
-      // Split active vs inactive
-      const active = visible.filter(b => b.active);
-      const inactive = visible.filter(b => !b.active);
-
       let html = '';
 
-      // ── Active section ─────────────────────────
+      // ── 1. ACTIVE BUNDLES (All Active) ─────────────────
+      const active = visible.filter(b => b.active);
       if (active.length > 0) {
+        // Hierarchy within active: Customs > Favorites > Rest
+        active.sort((a, b) => {
+          if (a.isCustom !== b.isCustom) return a.isCustom ? -1 : 1;
+          if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
         html += `<div class="section active-section">
           <div class="section-header">
             ⚡ Active Bundles
@@ -2078,32 +2268,61 @@
         </div>`;
       }
 
-      // ── Inactive grouped by section ────────────
-      const sections = {};
-      for (const b of inactive) {
-        const sec = b.section || 'Other';
-        if (!sections[sec]) sections[sec] = [];
-        sections[sec].push(b);
-      }
-
-      const sortedKeys = Object.keys(sections).sort((a, b) => {
-        if (a === ' 🌟 Personal Bundles') return -1;
-        if (b === ' 🌟 Personal Bundles') return 1;
-        return a.localeCompare(b);
-      });
-
-      for (const sec of sortedKeys) {
-        const bundles = sections[sec];
-        html += `<div class="section">
+      // ── 2. PERSONAL BUNDLES (Inactive Customs) ─────────
+      const inactiveCustoms = visible.filter(b => !b.active && b.isCustom);
+      if (inactiveCustoms.length > 0) {
+        html += `<div class="section-inline">
           <div class="section-header">
-            ${escapeHtml(sec)}
-            <span class="section-count">${bundles.length}</span>
+             🌟 Personal Bundles
+            <span class="section-count">${inactiveCustoms.length}</span>
           </div>
           ${viewMode === 'list'
-            ? `<div class="bundles-list">${bundles.map(renderBundleListItem).join('')}</div>`
-            : `<div class="bundles-grid">${bundles.map(renderBundleCard).join('')}</div>`
+            ? `<div class="bundles-list">${inactiveCustoms.map(renderBundleListItem).join('')}</div>`
+            : `<div class="bundles-grid">${inactiveCustoms.map(renderBundleCard).join('')}</div>`
           }
         </div>`;
+      }
+
+      // ── 3. FAVORITED BUNDLES (Inactive Library Favorites) ────────
+      const inactiveFavs = visible.filter(b => !b.active && !b.isCustom && b.favorite);
+      if (inactiveFavs.length > 0) {
+        html += `<div class="section-inline favorited-section">
+          <div class="section-header">
+            ⭐ Favorites
+            <span class="section-count">${inactiveFavs.length}</span>
+          </div>
+          ${viewMode === 'list'
+            ? `<div class="bundles-list">${inactiveFavs.map(renderBundleListItem).join('')}</div>`
+            : `<div class="bundles-grid">${inactiveFavs.map(renderBundleCard).join('')}</div>`
+          }
+        </div>`;
+      }
+
+      // ── 4. CATEGORIES (Rest of Inactive Library) ──────────────
+      const rest = visible.filter(b => !b.active && !b.isCustom && !b.favorite);
+      if (rest.length > 0) {
+        const sections = {};
+        for (const b of rest) {
+          const sec = b.section || 'Other';
+          if (!sections[sec]) sections[sec] = [];
+          sections[sec].push(b);
+        }
+
+        const sortedKeys = Object.keys(sections).sort((a, b) => a.localeCompare(b));
+
+        for (const sec of sortedKeys) {
+          const bundles = sections[sec];
+          html += `<div class="section">
+            <div class="section-header">
+              ${escapeHtml(sec)}
+              <span class="section-count">${bundles.length}</span>
+            </div>
+            ${viewMode === 'list'
+              ? `<div class="bundles-list">${bundles.map(renderBundleListItem).join('')}</div>`
+              : `<div class="bundles-grid">${bundles.map(renderBundleCard).join('')}</div>`
+            }
+          </div>`;
+        }
       }
 
       if (!html) {
@@ -2112,18 +2331,37 @@
 
       container.innerHTML = html;
 
-      // Attach toggle listeners
+      // Attach listeners (once)
       container.querySelectorAll('.toggle input').forEach(input => {
         input.addEventListener('change', handleToggle);
       });
 
-      // Attach expand listeners (cards + list)
+      container.querySelectorAll('.star-toggle').forEach(star => {
+        star.addEventListener('click', handleFavoriteToggle);
+      });
+      
       container.querySelectorAll('.skills-toggle, .list-expand-btn').forEach(btn => {
         btn.addEventListener('click', handleExpand);
       });
     }
 
     // ─── Event Handlers ─────────────────────────
+    async function handleFavoriteToggle(e) {
+      e.stopPropagation();
+      const el = e.currentTarget;
+      const bundleId = el.dataset.id;
+      try {
+        const res = await fetch(`/api/bundles/${bundleId}/toggle-favorite`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.favorite ? '⭐ Added to Favorites' : '☆ Removed from Favorites', 'success');
+          await refreshAll();
+        }
+      } catch (err) {
+        showToast('Failed to toggle favorite', 'error');
+      }
+    }
+
     async function handleToggle(e) {
       const input = e.target;
       const label = input.closest('.toggle');
@@ -2166,71 +2404,103 @@
       const container = document.getElementById('skillsContainer');
       const fl = filter.toLowerCase();
 
-      let skills = data.skills;
-      if (fl) skills = skills.filter(s => s.name.toLowerCase().includes(fl)
+      let filtered = data.skills;
+      if (fl) filtered = filtered.filter(s => s.name.toLowerCase().includes(fl)
         || (s.meta?.description || '').toLowerCase().includes(fl)
         || s.bundles.some(b => b.name.toLowerCase().includes(fl)));
-      if (statusFilter === 'active') skills = skills.filter(s => s.active);
-      if (statusFilter === 'vaulted') skills = skills.filter(s => !s.active);
+      if (statusFilter === 'active') filtered = filtered.filter(s => s.active);
+      if (statusFilter === 'vaulted') filtered = filtered.filter(s => !s.active);
 
-      // Sort: active first → by first active bundle name → alpha; then vaulted → alpha
-      skills.sort((a, b) => {
-        if (a.active !== b.active) return a.active ? -1 : 1;
+      if (!filtered.length) {
+        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:48px;">No skills match your filter.</p>';
+        return;
+      }
+
+      // Grouping
+      const active = filtered.filter(s => s.active);
+      const vaulted = filtered.filter(s => !s.active);
+
+      // Sort logic
+      const sortFn = (a, b) => {
         if (a.active) {
           const aBundleName = a.bundles.find(bb => bb.active)?.name || a.bundles[0]?.name || 'zzz';
           const bBundleName = b.bundles.find(bb => bb.active)?.name || b.bundles[0]?.name || 'zzz';
           if (aBundleName !== bBundleName) return aBundleName.localeCompare(bBundleName);
         }
         return a.name.localeCompare(b.name);
-      });
+      };
+      active.sort(sortFn);
+      vaulted.sort(sortFn);
 
-      if (!skills.length) {
-        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:48px;">No skills match your filter.</p>';
-        return;
-      }
+      const isAllExpanded = document.getElementById('toggleAllSkillsDesc')?.checked;
 
-      const MAX_PILLS = 4;
-      const html = skills.map(s => {
+      const renderSkill = (s) => {
         const locked = s.activatedByBundle;
         const meta = s.meta || {};
         const riskLabel = meta.risk || 'unknown';
         const srcLabel = getSourceLabel(meta.source);
-
-        // Show up to MAX_PILLS, then a +N badge
+        const MAX_PILLS = 4;
         const visibleBundles = s.bundles.slice(0, MAX_PILLS);
         const overflow = s.bundles.length - MAX_PILLS;
+        
         const bundlePills = [
           ...visibleBundles.map(b =>
-            `<span class="bundle-pill ${b.active ? 'active-bundle' : ''}" title="${escapeHtml(cleanName(b.name))}">${b.emoji} ${escapeHtml(cleanName(b.name).replace(/^The /, '').replace(/ Pack$/, '').replace(/"(.+?)"/, '$1'))}</span>`
+            `<span class="bundle-pill ${b.active ? 'active-bundle' : ''}" title="${escapeHtml(cleanName(b.name))}">${b.emoji || '📦'} ${escapeHtml(cleanName(b.name).replace(/^The /, '').replace(/ Pack$/, '').replace(/"(.+?)"/, '$1'))}</span>`
           ),
           ...(overflow > 0 ? [`<span class="bundle-pill overflow-pill" title="${s.bundles.slice(MAX_PILLS).map(b => cleanName(b.name)).join(', ')}">+${overflow}</span>`] : [])
         ].join('');
 
         return `
-          <div class="skill-row ${s.active ? 'active' : ''} ${locked ? 'bundle-locked' : ''}">
-            <div class="list-toggle-wrap" style="align-self: flex-start; margin-top: 2px;">
-              <label class="toggle" data-skill="${escapeHtml(s.name)}">
-                <input type="checkbox" ${s.active ? 'checked' : ''} ${locked ? 'disabled title="Managed by active bundle — deactivate the bundle to vault this skill"' : ''} />
-                <span class="slider"></span>
-              </label>
-              <span class="list-toggle-label ${s.active ? 'on' : 'off'}">${s.active ? 'ON' : 'OFF'}</span>
+          <div class="skill-row ${s.active ? 'active' : ''} ${locked ? 'bundle-locked' : ''} ${isAllExpanded ? 'expanded' : ''}">
+            <div style="display:flex; align-items: center; gap: 12px;">
+              <div class="list-toggle-wrap">
+                <label class="toggle" data-skill="${escapeHtml(s.name)}">
+                  <input type="checkbox" ${s.active ? 'checked' : ''} ${locked ? 'disabled title="Managed by active bundle — deactivate the bundle to vault this skill"' : ''} />
+                  <span class="slider"></span>
+                </label>
+                <span class="list-toggle-label ${s.active ? 'on' : 'off'}">${s.active ? 'ON' : 'OFF'}</span>
+              </div>
+              
+              <div class="skill-row-main" onclick="this.closest('.skill-row').classList.toggle('expanded')">
+                <div class="skill-row-header">
+                  <span class="skill-row-name">${escapeHtml(s.name)}</span>
+                  <span class="skill-meta-badge ${getRiskClass(riskLabel)}">${riskLabel}</span>
+                  ${srcLabel ? `<span class="skill-meta-badge ${getSourceClass(meta.source)}">${srcLabel}</span>` : ''}
+                  <span class="skill-row-expand-icon">▼</span>
+                </div>
+              </div>
+              ${locked ? '<span class="lock-icon" title="Controlled by an active bundle" style="margin-top:0;">🔒</span>' : ''}
             </div>
             
-            <div class="skill-row-main">
-              <div class="skill-row-header">
-                <span class="skill-row-name">${escapeHtml(s.name)}</span>
-                <span class="skill-meta-badge ${getRiskClass(riskLabel)}">${riskLabel}</span>
-                ${srcLabel ? `<span class="skill-meta-badge ${getSourceClass(meta.source)}">${srcLabel}</span>` : ''}
-              </div>
-              ${meta.description ? `<div class="skill-row-desc">${escapeHtml(meta.description)}</div>` : ''}
+            <div class="skill-row-desc-container">
+               ${meta.description ? `<div class="skill-row-desc">${escapeHtml(meta.description)}</div>` : '<div class="skill-row-desc">No description available.</div>'}
             </div>
 
             ${bundlePills ? `<div class="skill-row-bundles">${bundlePills}</div>` : ''}
-            ${locked ? '<span class="lock-icon" title="Controlled by an active bundle">🔒</span>' : ''}
           </div>`;
-      }).join('');
+      };
 
-      container.innerHTML = `<div class="skills-tab-list">${html}</div>`;
+      let html = '';
+      if (active.length > 0) {
+        html += `<div class="section" style="margin-bottom:32px;">
+          <div class="section-header" style="background:var(--bg-glass); padding:8px 0; border-bottom: 2px solid var(--accent-green);">
+            🚀 Active Skills
+            <span class="section-count" style="background:var(--accent-green-glow); border-color:var(--accent-green); color:var(--accent-green);">${active.length}</span>
+          </div>
+          <div class="skills-tab-list">${active.map(renderSkill).join('')}</div>
+        </div>`;
+      }
+      if (vaulted.length > 0) {
+        html += `<div class="section">
+          <div class="section-header" style="background:var(--bg-glass); padding:8px 0; border-bottom: 2px solid var(--text-muted);">
+            📦 Vaulted Skills
+            <span class="section-count">${vaulted.length}</span>
+          </div>
+          <div class="skills-tab-list">${vaulted.map(renderSkill).join('')}</div>
+        </div>`;
+      }
+
+      container.innerHTML = html;
 
       // Attach toggle listeners for individual skills
       container.querySelectorAll('.toggle input:not([disabled])').forEach(input => {
@@ -2360,8 +2630,8 @@
       const risk = document.getElementById('modalRisk').value;
       const skills = Array.from(modalSelectedSkills);
 
-      if (!name) { alert('Bundle name is required'); return; }
-      if (!skills.length) { alert('Select at least 1 skill'); return; }
+      if (!name) { showToast('Bundle name is required', 'error'); return; }
+      if (!skills.length) { showToast('Select at least 1 skill', 'error'); return; }
 
       document.getElementById('loadingOverlay').classList.remove('hidden');
       try {
@@ -2388,36 +2658,6 @@
         document.getElementById('loadingOverlay').classList.add('hidden');
       }
     });
-
-    function switchTab(tab) {
-      currentTab = tab;
-      localStorage.setItem('activeTab', tab);
-
-      const tabBundles = document.getElementById('tabBundles');
-      const tabSkills = document.getElementById('tabSkills');
-      const panelBundles = document.getElementById('panelBundles');
-      const panelSkills = document.getElementById('panelSkills');
-
-      if (tab === 'bundles') {
-        tabBundles.classList.add('active');
-        tabSkills.classList.remove('active');
-        panelBundles.classList.add('active');
-        panelSkills.classList.remove('active');
-      } else {
-        tabSkills.classList.add('active');
-        tabBundles.classList.remove('active');
-        panelSkills.classList.add('active');
-        panelBundles.classList.add('active'); // wait, should be remove active
-        panelBundles.classList.remove('active');
-        panelSkills.classList.add('active');
-        // Lazy-load skills
-        if (!skillsData) {
-          document.getElementById('loadingOverlay').classList.remove('hidden');
-          refreshSkills().finally(() => document.getElementById('loadingOverlay').classList.add('hidden'));
-        }
-      }
-    }
-
     // ─── Init ───────────────────────────────────
     document.addEventListener('DOMContentLoaded', async () => {
       // Setup Emoji Picker
@@ -2564,22 +2804,101 @@
       document.getElementById('settingsModalClose').addEventListener('click', () => settingsModal.classList.remove('show'));
 
       document.getElementById('updateLibraryBtn').addEventListener('click', async () => {
+        const confirmUpdate = await showConfirm('⚠️ CLI Update Confirmation', 'This will temporarily unvault ALL skills to allow the library to update correctly, then restore your current bundle configuration. Proceed?');
+        if (!confirmUpdate) return;
+
         const btn = document.getElementById('updateLibraryBtn');
+        const stopBtn = document.getElementById('stopServerBtn');
+        const overlay = document.getElementById('settingsUpdatingOverlay');
+        const statusEl = document.getElementById('settingsUpdateStatus');
+        const originalText = btn.textContent;
+
         btn.disabled = true;
-        btn.textContent = '⏳ Running CLI Update...';
-        showToast('Update started. This may take a minute...', 'success');
+        stopBtn.disabled = true;
+        overlay.style.display = 'flex';
+        statusEl.textContent = 'Snapshotting & unvaulting...';
 
         try {
+          const bundlesRes = await fetch('/api/bundles');
+          const bundlesData = await bundlesRes.json();
+          const activeBundleIds = bundlesData.bundles.filter(b => b.active).map(b => b.id);
+          
+          await fetch('/api/bundles/activate-all', { method: 'POST' });
+
+          statusEl.textContent = 'Running CLI update...';
           const res = await fetch('/api/update-library', { method: 'POST' });
           const data = await res.json();
           if (!data.success) throw new Error(data.error);
-          showToast('Library updated successfully!', 'success');
+
+          statusEl.textContent = 'Restoring your bundles...';
+          await fetch('/api/bundles/deactivate-all', { method: 'POST' });
+          for (const id of activeBundleIds) {
+             await fetch(`/api/bundles/${id}/activate`, { method: 'POST' });
+          }
+
+          showToast('Library updated and status restored!', 'success');
           await refreshAll();
         } catch (e) {
           showToast(`Update failed: ${e.message}`, 'error');
         } finally {
           btn.disabled = false;
-          btn.textContent = '⚡ Update Skill Library (CLI)';
+          stopBtn.disabled = false;
+          overlay.style.display = 'none';
+          btn.textContent = originalText;
+        }
+      });
+
+      document.getElementById('stopServerBtn').addEventListener('click', async () => {
+        if (!await showConfirm('Stop Server?', 'The dashboard will go offline until you manually restart the backend process. Terminate now?')) return;
+        
+        const offlineScreen = (title) => {
+          document.body.innerHTML = `
+            <style>
+              @keyframes spinPulse { 0%,100%{transform:rotate(0deg) scale(1);opacity:1} 50%{transform:rotate(180deg) scale(0.9);opacity:0.6} }
+              body { margin:0; background:#05070a; font-family:Inter,sans-serif; }
+            </style>
+            <div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05070a;color:white;text-align:center;padding:20px;gap:20px;">
+              <img src="/app-icon.png" id="reconnectIcon" style="width:80px;height:80px;border-radius:20px;border:2px solid rgba(99,102,241,0.4);" alt="">
+              <h1 style="font-size:40px;margin:0;font-weight:800;">${title}</h1>
+              <p id="reconnectStatus" style="color:#f59e0b;font-size:14px;margin:0;">Restart the server, then click below.</p>
+              <button id="reconnectBtn" style="background:#6366f1;border:none;color:white;padding:14px 32px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">🔄 Reconnect & Reload</button>
+            </div>`;
+
+          // Select button from the fresh DOM
+          setTimeout(() => {
+            const btn = document.getElementById('reconnectBtn');
+            const status = document.getElementById('reconnectStatus');
+            const icon = document.getElementById('reconnectIcon');
+
+            if (btn) {
+              btn.addEventListener('click', () => {
+                btn.disabled = true;
+                btn.textContent = '📡 Checking...';
+                status.textContent = 'Polling server...';
+                if (icon) icon.style.animation = 'spinPulse 1.2s ease-in-out infinite';
+
+                const check = async () => {
+                  try {
+                    const r = await fetch('/api/health');
+                    if (r.ok) {
+                      status.textContent = '✅ Online! Reloading...';
+                      setTimeout(() => window.location.reload(), 600);
+                      return;
+                    }
+                  } catch (e) {}
+                  setTimeout(check, 2000);
+                };
+                check();
+              });
+            }
+          }, 10);
+        };
+
+        try {
+          const res = await fetch('/api/stop-server', { method: 'POST' });
+          offlineScreen(res.ok ? '🛑 Server Stopped' : '🏛️ Offline');
+        } catch (err) {
+          offlineScreen('🏛️ Dashboard Offline');
         }
       });
 
@@ -2616,7 +2935,7 @@
         if (deleteBtn) {
           const id = deleteBtn.dataset.id;
           const bundle = bundlesData.bundles.find(b => b.id === id);
-          if (!bundle || !confirm(`Delete custom bundle "${bundle.name}"?`)) return;
+          if (!bundle || !await showConfirm('Delete Bundle?', `Remove custom bundle "${bundle.name}"? This cannot be undone.`)) return;
 
           document.getElementById('loadingOverlay').classList.remove('hidden');
           try {
@@ -2674,7 +2993,7 @@
 
       // Activate All
       document.getElementById('activateAll').addEventListener('click', async () => {
-        if (!confirm('Restore ALL skills from vault? This will make all 1300+ skills active.')) return;
+        if (!await showConfirm('Activate All?', 'Restore ALL skills from vault? This will make all 1300+ skills active.')) return;
         document.getElementById('loadingOverlay').classList.remove('hidden');
         try {
           const r = await fetch('/api/bundles/activate-all', { method: 'POST' }).then(r => r.json());
@@ -2689,7 +3008,7 @@
 
       // Vault All
       document.getElementById('deactivateAll').addEventListener('click', async () => {
-        if (!confirm('Vault ALL skills? Protected items remain. Re-activate anytime.')) return;
+        if (!await showConfirm('Vault All?', 'Move ALL skills to the vault? Protected system items will remain untouched.')) return;
         document.getElementById('loadingOverlay').classList.remove('hidden');
         try {
           const r = await fetch('/api/bundles/deactivate-all', { method: 'POST' }).then(r => r.json());
