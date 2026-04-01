@@ -1980,8 +1980,11 @@
         <div style="padding-top:20px; border-top: 1px solid var(--border-primary); display: flex; flex-direction: column; gap: 8px;">
           <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary);">LIBRARY MANAGEMENT</label>
           <button class="btn" style="width:100%; justify-content:center; padding:12px;" id="updateLibraryBtn">⚡ Update Skill Library (CLI)</button>
-          <button class="btn btn-deactivate" style="width:100%; justify-content:center; padding:12px;" id="stopServerBtn">🛑 Stop Server</button>
-          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Update pulls the latest curated asset packs. Stop Server will terminate the backend process.</p>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-deactivate" style="flex:1; justify-content:center; padding:12px;" id="stopServerBtn">🛑 Stop Server</button>
+            <button class="btn" style="flex:1; justify-content:center; padding:12px; border-color: rgba(99,102,241,0.4); color: var(--accent-primary);" id="restartServerBtn">🔄 Restart &amp; Reload</button>
+          </div>
+          <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Stop terminates the backend. Restart spawns a fresh process and reloads the dashboard.</p>
         </div>
       </div>
     </div>
@@ -2877,22 +2880,7 @@
                 status.textContent = 'Polling server...';
                 if (icon) icon.style.animation = 'spinPulse 1.2s ease-in-out infinite';
 
-                // SELF-HEALING: Start server FIRST via Tauri if available
-                if (window.__TAURI__) {
-                  status.textContent = '🚀 Starting server...';
-                  try {
-                    const invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
-                    if (invoke) {
-                      await invoke('start_server');
-                      await new Promise(r => setTimeout(r, 2000)); // Initialization delay
-                    }
-                  } catch (e) {
-                    console.warn('Tauri restart failed or not in Tauri environment:', e);
-                  }
-                }
-
                 const check = async () => {
-
                   try {
                     const r = await fetch('/api/health');
                     if (r.ok) {
@@ -2915,6 +2903,24 @@
         } catch (err) {
           offlineScreen('🏛️ Dashboard Offline');
         }
+      });
+
+      document.getElementById('restartServerBtn').addEventListener('click', async () => {
+        if (!await showConfirm('Restart Server?', 'The server will restart automatically and the dashboard will reload. Continue?')) return;
+        settingsModal.classList.remove('show');
+        showToast('Restarting server...', 'success');
+        try {
+          await fetch('/api/restart-server', { method: 'POST' });
+        } catch (e) { /* process exited — expected */ }
+        // Poll until the new process is ready
+        const poll = async () => {
+          try {
+            const r = await fetch('/api/health');
+            if (r.ok) { window.location.reload(); return; }
+          } catch (e) {}
+          setTimeout(poll, 1000);
+        };
+        setTimeout(poll, 1500);
       });
 
       // Initial Data
