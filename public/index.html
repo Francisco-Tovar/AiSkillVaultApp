@@ -770,6 +770,15 @@
       transform: translateX(16px);
     }
 
+    .skill-row.unlocked-vaulted .toggle input:not(:checked)+.slider {
+      background: rgba(245, 158, 11, 0.25);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .skill-row.unlocked-vaulted .toggle input:not(:checked)+.slider::after {
+      background: var(--accent-amber);
+    }
+
     .toggle.loading .slider::after {
       animation: pulse 0.8s ease-in-out infinite;
     }
@@ -805,6 +814,31 @@
       color: var(--accent-amber);
       opacity: 1;
       filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.3));
+    }
+
+    .lock-toggle {
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all var(--transition);
+      user-select: none;
+      margin-top: 2px;
+      opacity: 0.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+    }
+
+    .lock-toggle:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .lock-toggle.unlocked {
+      opacity: 1;
+      color: var(--accent-amber);
     }
 
     /* ── Bundle Info ────────────────────────────── */
@@ -953,7 +987,8 @@
     }
 
     .skill-status.inactive {
-      background: var(--text-muted);
+      background: var(--accent-critical);
+      box-shadow: 0 0 5px var(--accent-critical);
     }
 
     .skill-details {
@@ -2195,6 +2230,7 @@
               </label>
               <span class="toggle-label ${active ? 'on' : 'off'}">${active ? 'ON' : 'OFF'}</span>
               <span class="star-toggle ${b.favorite ? 'favorited' : ''}" data-id="${b.id}" title="Pin to Top">${b.favorite ? '★' : '☆'}</span>
+              ${active ? `<span class="lock-toggle ${b.unlocked ? 'unlocked' : ''}" data-id="${b.id}" title="${b.unlocked ? 'Unlocked: You can individualize skills' : 'Locked: Managed as a group'}">${b.unlocked ? '🔓' : '🔒'}</span>` : ''}
             </div>
             <div class="bundle-info">
               <div class="bundle-name">
@@ -2214,7 +2250,7 @@
             </div>
           </div>
           <button class="skills-toggle" data-target="${uid}">
-            <span class="arrow">▶</span> ${b.totalSkillCount} skills
+            <span class="arrow">▶</span> ${b.activeSkillCount}/${b.totalSkillCount} skills
           </button>
           <div class="skills-list" id="${uid}">
             ${b.skills.map(s => renderSkillItem(s, (b.skillsMeta || {})[s])).join('')}
@@ -2237,6 +2273,7 @@
               </label>
               <span class="list-toggle-label ${active ? 'on' : 'off'}">${active ? 'ON' : 'OFF'}</span>
               <span class="star-toggle ${b.favorite ? 'favorited' : ''}" data-id="${b.id}" title="Pin to Top">${b.favorite ? '★' : '☆'}</span>
+              ${active ? `<span class="lock-toggle ${b.unlocked ? 'unlocked' : ''}" data-id="${b.id}" title="${b.unlocked ? 'Unlocked: You can individualize skills' : 'Locked: Managed as a group'}">${b.unlocked ? '🔓' : '🔒'}</span>` : ''}
             </div>
             <div class="list-name">
               <span>${b.emoji}</span>
@@ -2253,7 +2290,7 @@
             <div class="list-meta">
               <span class="badge badge-skills">${b.activeSkillCount}/${b.totalSkillCount}</span>
             </div>
-            <button class="list-expand-btn" data-target="${uid}" title="View skills">▶</button>
+            <button class="list-expand-btn" data-target="${uid}" title="View skills">▶ <span style="font-size: 10px; margin-left: 4px;">${b.activeSkillCount}/${b.totalSkillCount}</span></button>
           </div>
           <div class="skills-list" id="${uid}" style="margin: 0 12px 8px; border-radius: 6px;">
             ${b.skills.map(s => renderSkillItem(s, (b.skillsMeta || {})[s])).join('')}
@@ -2263,8 +2300,8 @@
 
       // ─── Skill Item ──────────────────────────────
       function renderSkillItem(name, meta) {
-        if (!meta) meta = { name, exists: false, description: '', risk: 'unknown', source: 'unknown' };
-        const isActive = meta.exists !== false;
+        if (!meta) meta = { name, exists: false, active: false, description: '', risk: 'unknown', source: 'unknown' };
+        const isActive = meta.active === true;
         const riskLabel = meta.risk || 'unknown';
         const srcLabel = getSourceLabel(meta.source);
         return `
@@ -2388,6 +2425,10 @@
         container.querySelectorAll('.skills-toggle, .list-expand-btn').forEach(btn => {
           btn.addEventListener('click', handleExpand);
         });
+
+        container.querySelectorAll('.lock-toggle').forEach(lock => {
+          lock.addEventListener('click', handleLockToggle);
+        });
       }
 
       // ─── Event Handlers ─────────────────────────
@@ -2404,6 +2445,22 @@
           }
         } catch (err) {
           showToast('Failed to toggle favorite', 'error');
+        }
+      }
+
+      async function handleLockToggle(e) {
+        e.stopPropagation();
+        const el = e.currentTarget;
+        const bundleId = el.dataset.id;
+        try {
+          const res = await fetch(`/api/bundles/${bundleId}/toggle-lock`, { method: 'POST' });
+          const data = await res.json();
+          if (data.success) {
+            showToast(data.unlocked ? '🔓 Bundle Unlocked' : '🔒 Bundle Locked', 'success');
+            await refreshAll();
+          }
+        } catch (err) {
+          showToast('Failed to toggle lock', 'error');
         }
       }
 
@@ -2467,10 +2524,15 @@
 
         // Sort logic
         const sortFn = (a, b) => {
-          if (a.active) {
+          if (a.active && b.active) {
             const aBundleName = a.bundles.find(bb => bb.active)?.name || a.bundles[0]?.name || 'zzz';
             const bBundleName = b.bundles.find(bb => bb.active)?.name || b.bundles[0]?.name || 'zzz';
             if (aBundleName !== bBundleName) return aBundleName.localeCompare(bBundleName);
+          }
+          if (!a.active && !b.active) {
+             const aUV = a.bundles.some(bb => bb.active && bb.unlocked);
+             const bUV = b.bundles.some(bb => bb.active && bb.unlocked);
+             if (aUV !== bUV) return aUV ? -1 : 1;
           }
           return a.name.localeCompare(b.name);
         };
@@ -2480,6 +2542,7 @@
         const isAllExpanded = document.getElementById('toggleAllSkillsDesc')?.checked;
 
         const renderSkill = (s) => {
+          const isUnlockedVaulted = !s.active && s.bundles.some(bb => bb.active && bb.unlocked);
           const locked = s.activatedByBundle;
           const meta = s.meta || {};
           const riskLabel = meta.risk || 'unknown';
@@ -2496,7 +2559,7 @@
           ].join('');
 
           return `
-          <div class="skill-row ${s.active ? 'active' : ''} ${locked ? 'bundle-locked' : ''} ${isAllExpanded ? 'expanded' : ''}">
+          <div class="skill-row ${s.active ? 'active' : ''} ${locked ? 'bundle-locked' : ''} ${isUnlockedVaulted ? 'unlocked-vaulted' : ''} ${isAllExpanded ? 'expanded' : ''}">
             <div style="display:flex; align-items: center; gap: 12px;">
               <div class="list-toggle-wrap">
                 <label class="toggle" data-skill="${escapeHtml(s.name)}">
@@ -2562,8 +2625,7 @@
         try {
           const result = await toggleSkill(skillName, activate);
           showToast(`${activate ? '▶ Activated' : '⏸ Vaulted'} ${skillName}`, 'success');
-          updateStats({ activeBundles: bundlesData?.stats?.activeBundles ?? 0, activeSkills: result.activeSkills, vaultedSkills: result.vaultedSkills, totalBundles: bundlesData?.stats?.totalBundles ?? 0 });
-          await refreshSkills();
+          await refreshAll();
         } catch (err) {
           input.checked = !activate;
           showToast(`Failed: ${err.message}`, 'error');
