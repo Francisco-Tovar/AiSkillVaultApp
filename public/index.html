@@ -654,6 +654,12 @@
       letter-spacing: 0;
     }
 
+    .active-section {
+      column-span: all; /* Span all columns in the Masonry layout */
+      display: block;   /* Must be block for column-span to work */
+      margin-bottom: 32px;
+    }
+
     .active-section .section-header {
       color: var(--accent-green);
       border-color: rgba(16, 185, 129, 0.2);
