@@ -2013,8 +2013,11 @@
         <div style="font-size:15px; font-weight:600; color:var(--text-primary);">Updating Library...</div>
         <div id="settingsUpdateStatus" style="font-size:13px; color:var(--accent-amber);">Preparing...</div>
       </div>
-      <div class="modal-header">
-        <h2>📂 Vault Settings</h2>
+      <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h2>📂 Vault Settings</h2>
+          <span style="font-size:11px; font-weight:700; background:var(--accent-glow); color:var(--accent-primary); border:1px solid var(--border-primary); padding:2px 8px; border-radius:12px;">v1.0.0</span>
+        </div>
         <button class="modal-close" id="settingsModalClose">✕</button>
       </div>
       <div class="modal-body">
@@ -2056,6 +2059,10 @@
             id="stopServerBtn">🛑 Stop Server</button>
           <p style="font-size:13px; color:var(--accent-amber); opacity:0.8; margin-top:2px;">Terminates the backend
             process.</p>
+        </div>
+
+        <div style="margin-top:20px; padding-top:12px; border-top:1px dashed var(--border-primary); text-align:center; font-size:11px; color:var(--text-muted);">
+          AiSkillVaultApp • Version <strong style="color:var(--text-secondary);">v1.0.0</strong>
         </div>
 
       </div>
